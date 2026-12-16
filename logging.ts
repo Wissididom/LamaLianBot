@@ -24,7 +24,7 @@ export { default as handleVoiceStateUpdate } from "./logging/voice-state-update.
 
 type LogConfig = {
   loggingChannel: string;
-  events: { name: string; channel?: string }[];
+  events: { name: string; channel?: string | null }[];
 };
 
 let logConfig: Promise<LogConfig> | undefined;
@@ -64,7 +64,7 @@ export async function getChannelByEventName(client: Client, eventName: string) {
   if (!event) {
     return logChannels[loggingChannel];
   }
-  return await fetchLogChannel(client, event.channel ?? loggingChannel);
+  return await fetchLogChannel(client, event.channel || loggingChannel);
 }
 
 export function getChannelTypeAsString(type: ChannelType) {
