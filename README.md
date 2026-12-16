@@ -7,7 +7,6 @@ Bonbon-Erinnerung im Twitch-Chat.
 ## Voraussetzungen
 
 - [Deno](https://deno.com/) 2.x
-- [dotenvx](https://dotenvx.com/) (lädt die `.env` beim Start)
 - Ein Discord-Bot mit den privilegierten Intents **Server Members**,
   **Presence** und **Message Content**
 
@@ -27,24 +26,30 @@ Bonbon-Erinnerung im Twitch-Chat.
 3. Slash-Commands bei Discord registrieren (einmalig und immer, wenn sich
    Commands ändern):
    ```sh
-   dotenvx run -- deno run -ERWN setupCommands.ts
+   deno run --env -ERWN setupCommands.ts
    ```
 4. Bot starten:
    ```sh
-   deno task start   # oder: deno task dev (startet bei Änderungen neu)
+   deno run --env -ERWN main.ts   # mit --watch startet er bei Änderungen neu
    ```
 
-Optional: `./setup-hooks.sh` installiert einen Pre-Commit-Hook von dotenvx, der
-verhindert, dass eine unverschlüsselte `.env` committet wird.
+`--env` lädt die `.env` aus dem Arbeitsverzeichnis.
+
+Optional: `./setup-hooks.sh` installiert einen Pre-Commit-Hook von
+[dotenvx](https://dotenvx.com/), der verhindert, dass eine unverschlüsselte
+`.env` committet wird.
 
 ### Fertige Binaries
 
 Bei jedem Push auf `main` baut die CI Binaries für Linux und Windows und
 veröffentlicht sie im Release
 [`nightly-build`](https://github.com/Wissididom/LamaLianBot/releases/tag/nightly-build).
-`.env`, `log-config.ts` und `bonbon-reminder.json` müssen im Arbeitsverzeichnis
-liegen, aus dem das Binary gestartet wird. Die Datenbank wird unter
-`./database/sqlite.db` angelegt.
+`log-config.ts` und `bonbon-reminder.json` müssen im Arbeitsverzeichnis liegen,
+aus dem das Binary gestartet wird.
+
+Das Binary liest **keine** `.env`-Datei. Die Variablen müssen in der Umgebung
+gesetzt sein, z. B. über `EnvironmentFile=` in einer systemd-Unit. Die Datenbank
+wird unter `./database/sqlite.db` angelegt.
 
 ## Konfiguration
 
@@ -90,7 +95,7 @@ Streamer- und Chatter-Account müssen die App einmal autorisieren. Die Links
 dafür gibt `/bonbon-reminder-auth` aus. Mit
 
 ```sh
-dotenvx run -- deno run -ERN get-authorized-user-scopes.ts
+deno run --env -ERN get-authorized-user-scopes.ts
 ```
 
 lässt sich prüfen, welche Accounts welche Berechtigungen erteilt haben.
