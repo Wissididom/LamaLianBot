@@ -1,5 +1,6 @@
 import { DateTime } from "luxon";
-import { fetchMember, getTimezone, isLeapYearFallbackToday } from "../utils.ts";
+import { fetchMember, getTimezone } from "../utils.ts";
+import { isBirthdayOn } from "../birthday.ts";
 import { Client, Collection, GuildMember, RoleResolvable } from "discord.js";
 import Database from "../database/sqlite.ts";
 
@@ -44,12 +45,7 @@ const exportObj = {
     const membersWithRole = getMembersArray(role.members);
     const birthdays = await db.getBirthdays();
     for (const birthday of birthdays) {
-      const isLeapDay = birthday.day === 29 && birthday.month === 2;
-      const isBirthdayToday = birthday.day === currentDate.day &&
-        birthday.month === currentDate.month;
-      const shouldAssign = isBirthdayToday ||
-        (isLeapDay && isLeapYearFallbackToday(currentDate));
-      if (!shouldAssign) continue;
+      if (!isBirthdayOn(birthday, currentDate)) continue;
       const member: GuildMember | null = await fetchMember(
         guild.members,
         birthday.userId,

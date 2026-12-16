@@ -31,3 +31,6 @@ jobs:
         run: |
           deno lint --fix
           git --no-pager diff --exit-code --color=never
+      - name: Run tests
+        run: |
+          deno test
