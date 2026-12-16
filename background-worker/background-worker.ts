@@ -16,19 +16,29 @@ const workers = [
 
 export function scheduleWorkers(client: Client, db: Database) {
   for (const worker of workers) {
-    console.log(`Schedule ${worker.name} worker for cron "${worker.cron}"`);
-    schedule(
-      worker.cron,
-      async () => {
-        try {
-          await worker.run(client, db);
-        } catch (err) {
-          console.error(`Error running ${worker.name} worker: ${err}`);
-        }
-      },
-      {
-        timezone: getTimezone(),
-      },
-    );
+    try {
+      schedule(
+        worker.cron,
+        async () => {
+          try {
+            await worker.run(client, db);
+          } catch (err) {
+            console.error(`Error running ${worker.name} worker: ${err}`);
+          }
+        },
+        {
+          timezone: getTimezone(),
+        },
+      );
+      console.log(`Scheduled ${worker.name} worker for cron "${worker.cron}"`);
+    } catch (err) {
+      // e.g. BIRTHDAY_WISHING_HOUR or BONBON_REMINDER_HOURS not set. Skip
+      // this worker instead of aborting the loop and skipping all the rest.
+      console.error(
+        `Not scheduling ${worker.name} worker (cron "${worker.cron}"): ${
+          (err as Error).message
+        }`,
+      );
+    }
   }
 }
