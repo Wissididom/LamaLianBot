@@ -1,358 +1,121 @@
-import { DatabaseSync as DatabaseImpl } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
 
+export type Birthday = {
+  id: number;
+  userId: string;
+  year: number | null;
+  month: number;
+  day: number;
+};
+
+export type Levelling = {
+  id: number;
+  userId: string;
+  lastMessageTimestamp: number;
+  xp: number;
+  lvl: number;
+  nextLvlXp: number;
+};
+
+export type Reminder = {
+  id: number;
+  userId: string;
+  day: number;
+  month: number;
+  year: number;
+  hour: number;
+  minute: number;
+  second: number;
+  topic: string;
+};
+
+// Reminder date/time columns combined into a unix timestamp (local time).
+const REMINDER_TIMESTAMP =
+  "strftime('%s', printf('%04d-%02d-%02d %02d:%02d:%02d', year, month, day, hour, minute, second), 'localtime')";
+const NOW_TIMESTAMP = "strftime('%s', 'now', 'localtime')";
+
+// node:sqlite is synchronous, so none of these methods need to return
+// promises. Existing `await db.x()` calls keep working unchanged.
 export default class Database {
-  private db: DatabaseImpl | null = null;
+  private db: DatabaseSync | null;
 
-  constructor() {
-    this.connect("./database/sqlite.db")
-      .then(async () => {
-        console.log("Connected to the SQLite database.");
-        await this.initDb();
-      })
-      .catch((err) => {
-        console.error(err);
-      });
+  constructor(path = "./database/sqlite.db") {
+    this.db = new DatabaseSync(path);
+    console.log("Connected to the SQLite database.");
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS birthdays (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT UNIQUE, year INT, month INT, day INT);
+      CREATE TABLE IF NOT EXISTS levelling (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT UNIQUE, lastMessageTimestamp INT, xp INT, lvl INT, nextLvlXp INT);
+      CREATE TABLE IF NOT EXISTS reminder (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT, day INT, month INT, year INT, hour INT, minute INT, second INT, topic TEXT);
+    `);
+    console.log("Successfully made sure all tables exist");
   }
 
-  async initDb(): Promise<void> {
-    return await new Promise<void>((resolve, reject) => {
-      if (this.db) {
-        try {
-          // birthdays
-          const stmt = this.db.prepare(
-            "CREATE TABLE IF NOT EXISTS birthdays (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT UNIQUE, year INT, month INT, day INT);",
-          );
-          stmt.run(); // Do not care about the changes made as long as it is successful
-          console.log("Successfully made sure the birthdays table exists");
-          resolve();
-        } catch (err) {
-          console.error(
-            `Could not make sure the birthdays table exists: ${err}`,
-          );
-          reject(err);
-        }
-        try {
-          // levelling
-          const stmt = this.db.prepare(
-            "CREATE TABLE IF NOT EXISTS levelling (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT UNIQUE, lastMessageTimestamp INT, xp INT, lvl INT, nextLvlXp INT);",
-          );
-          stmt.run(); // Do not care about the changes made as long as it is successful
-          console.log("Successfully made sure the levelling table exists");
-          resolve();
-        } catch (err) {
-          console.error(
-            `Could not make sure the levelling table exists: ${err}`,
-          );
-          reject(err);
-        }
-        try {
-          // reminder
-          const stmt = this.db.prepare(
-            "CREATE TABLE IF NOT EXISTS reminder (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT, day INT, month INT, year INT, hour INT, minute INT, second INT, topic TEXT);",
-          );
-          stmt.run(); // Do not care about the changes made as long as it is successful
-          console.log("Successfully made sure the reminder table exists");
-          resolve();
-        } catch (err) {
-          console.error(
-            `Could not make sure the reminder table exists: ${err}`,
-          );
-          reject(err);
-        }
-      }
-    });
+  private get conn(): DatabaseSync {
+    if (!this.db) throw new Error("Database is closed!");
+    return this.db;
   }
 
-  async connect(host: string): Promise<void> {
-    try {
-      await this.close();
-      this.db = new DatabaseImpl(host);
-    } catch (err) {
-      throw err;
-    }
+  getBirthday(userId: string): Birthday | undefined {
+    return this.conn.prepare("SELECT * FROM birthdays WHERE userId = ?;")
+      .get(userId) as Birthday | undefined;
   }
 
-  async getBirthday(
-    userId: string,
-  ): Promise<
-    {
-      id: number;
-      userId: string;
-      year: number | null;
-      month: number;
-      day: number;
-    }
-  > {
-    return await new Promise<
-      {
-        id: number;
-        userId: string;
-        year: number | null;
-        month: number;
-        day: number;
-      }
-    >((resolve, reject) => {
-      try {
-        if (this.db) {
-          const stmt = this.db.prepare(
-            "SELECT * FROM birthdays WHERE userId = ?;",
-          );
-          const row = stmt.get(userId) as {
-            id: number;
-            userId: string;
-            year: number | null;
-            month: number;
-            day: number;
-          };
-          resolve(row);
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  getBirthdays(): Birthday[] {
+    return this.conn.prepare("SELECT * FROM birthdays;").all() as Birthday[];
   }
 
-  async getBirthdays(): Promise<
-    {
-      id: number;
-      userId: string;
-      year: number | null;
-      month: number;
-      day: number;
-    }[]
-  > {
-    return await new Promise<
-      {
-        id: number;
-        userId: string;
-        year: number | null;
-        month: number;
-        day: number;
-      }[]
-    >((resolve, reject) => {
-      try {
-        if (this.db) {
-          const stmt = this.db.prepare("SELECT * FROM birthdays;");
-          const rows = stmt.all() as {
-            id: number;
-            userId: string;
-            year: number | null;
-            month: number;
-            day: number;
-          }[];
-          resolve(rows);
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
-  }
-
-  async setBirthday(
+  setBirthday(
     userId: string,
     year: number | null,
     month: number,
     day: number,
-  ): Promise<void> {
-    return await new Promise<void>((resolve, reject) => {
-      try {
-        if (this.db) {
-          const stmt = this.db.prepare(
-            "INSERT INTO birthdays (userId, year, month, day) VALUES (?, ?, ?, ?) ON CONFLICT (userId) DO UPDATE SET year = ?, month = ?, day = ? WHERE userId = ?;",
-          );
-          stmt.run(userId, year, month, day, year, month, day, userId); // Do not care about the changes made as long as it is successful
-          resolve();
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  ) {
+    this.conn.prepare(
+      "INSERT INTO birthdays (userId, year, month, day) VALUES (?, ?, ?, ?) ON CONFLICT (userId) DO UPDATE SET year = excluded.year, month = excluded.month, day = excluded.day;",
+    ).run(userId, year, month, day);
   }
 
-  async deleteBirthday(userId: string): Promise<void> {
-    return await new Promise<void>((resolve, reject) => {
-      try {
-        if (this.db) {
-          const stmt = this.db.prepare(
-            "DELETE FROM birthdays WHERE userId = ?;",
-          );
-          stmt.run(userId); // Do not care about the changes made as long as it is successful
-          resolve();
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  deleteBirthday(userId: string) {
+    this.conn.prepare("DELETE FROM birthdays WHERE userId = ?;").run(userId);
   }
 
-  async getLevelling(
-    userId: string | null = null,
-  ): Promise<
-    {
-      id: number;
-      userId: string;
-      lastMessageTimestamp: number;
-      xp: number;
-      lvl: number;
-      nextLvlXp: number;
-    }[]
-  > {
-    return await new Promise<
-      {
-        id: number;
-        userId: string;
-        lastMessageTimestamp: number;
-        xp: number;
-        lvl: number;
-        nextLvlXp: number;
-      }[]
-    >((resolve, reject) => {
-      try {
-        if (this.db) {
-          if (userId) {
-            const stmt = this.db.prepare(
-              "SELECT * FROM levelling WHERE userId = ? ORDER BY xp DESC;",
-            );
-            const rows = stmt.all(userId) as {
-              id: number;
-              userId: string;
-              lastMessageTimestamp: number;
-              xp: number;
-              lvl: number;
-              nextLvlXp: number;
-            }[];
-            resolve(rows);
-          } else {
-            const stmt = this.db.prepare(
-              "SELECT * FROM levelling ORDER BY xp DESC;",
-            );
-            const rows = stmt.all() as {
-              id: number;
-              userId: string;
-              lastMessageTimestamp: number;
-              xp: number;
-              lvl: number;
-              nextLvlXp: number;
-            }[];
-            resolve(rows);
-          }
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  getLevelling(userId: string | null = null): Levelling[] {
+    if (userId) {
+      return this.conn.prepare(
+        "SELECT * FROM levelling WHERE userId = ? ORDER BY xp DESC;",
+      ).all(userId) as Levelling[];
+    }
+    return this.conn.prepare("SELECT * FROM levelling ORDER BY xp DESC;")
+      .all() as Levelling[];
   }
 
-  async deleteLevelling(userId: string | null = null): Promise<void> {
-    return await new Promise<void>((resolve, reject) => {
-      try {
-        if (this.db) {
-          if (userId) {
-            const stmt = this.db.prepare(
-              "DELETE FROM levelling WHERE userId = ?;",
-            );
-            stmt.run(userId); // Do not care about the changes made as long as it is successful
-          } else {
-            const stmt = this.db.prepare("DELETE FROM levelling;");
-            stmt.run(); // Do not care about the changes made as long as it is successful
-          }
-          resolve();
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  deleteLevelling(userId: string | null = null) {
+    if (userId) {
+      this.conn.prepare("DELETE FROM levelling WHERE userId = ?;").run(userId);
+    } else {
+      this.conn.prepare("DELETE FROM levelling;").run();
+    }
   }
 
-  async updateLevelling(
+  updateLevelling(
     userId: string,
     lastMessageTimestamp: number,
     xp: number,
     lvl: number,
     nextLvlXp: number,
-  ): Promise<void> {
-    return await new Promise<void>((resolve, reject) => {
-      try {
-        if (this.db) {
-          const stmt = this.db.prepare(
-            "INSERT INTO levelling (userId, lastMessageTimestamp, xp, lvl, nextLvlXp) VALUES (?, ?, ?, ?, ?) ON CONFLICT(userId) DO UPDATE SET lastMessageTimestamp = excluded.lastMessageTimestamp, xp = excluded.xp, lvl = excluded.lvl, nextLvlXp = excluded.nextLvlXp;",
-          );
-          stmt.run(userId, lastMessageTimestamp, xp, lvl, nextLvlXp); // Do not care about the changes made as long as it is successful
-          resolve();
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  ) {
+    this.conn.prepare(
+      "INSERT INTO levelling (userId, lastMessageTimestamp, xp, lvl, nextLvlXp) VALUES (?, ?, ?, ?, ?) ON CONFLICT(userId) DO UPDATE SET lastMessageTimestamp = excluded.lastMessageTimestamp, xp = excluded.xp, lvl = excluded.lvl, nextLvlXp = excluded.nextLvlXp;",
+    ).run(userId, lastMessageTimestamp, xp, lvl, nextLvlXp);
   }
 
-  async getUpcomingReminder(): Promise<
-    {
-      id: number;
-      userId: string;
-      day: number;
-      month: number;
-      year: number;
-      hour: number;
-      minute: number;
-      second: number;
-      topic: string;
-    }[]
-  > {
-    return await new Promise<
-      {
-        id: number;
-        userId: string;
-        day: number;
-        month: number;
-        year: number;
-        hour: number;
-        minute: number;
-        second: number;
-        topic: string;
-      }[]
-    >((resolve, reject) => {
-      try {
-        if (this.db) {
-          const stmt = this.db.prepare(
-            "SELECT * FROM reminder WHERE strftime('%s', printf('%04d-%02d-%02d %02d:%02d:%02d', year, month, day, hour, minute, second), 'localtime') >= strftime('%s', 'now', 'localtime') ORDER BY year, month, day, hour, minute, second;",
-          );
-          const rows = stmt.all() as {
-            id: number;
-            userId: string;
-            day: number;
-            month: number;
-            year: number;
-            hour: number;
-            minute: number;
-            second: number;
-            topic: string;
-          }[];
-          resolve(rows);
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  getUpcomingReminder(): Reminder[] {
+    return this.conn.prepare(
+      `SELECT * FROM reminder WHERE ${REMINDER_TIMESTAMP} >= ${NOW_TIMESTAMP} ORDER BY year, month, day, hour, minute, second;`,
+    ).all() as Reminder[];
   }
 
-  async addReminder(
+  addReminder(
     userId: string,
     day: number,
     month: number,
@@ -361,69 +124,24 @@ export default class Database {
     minute: number,
     second: number,
     topic: string,
-  ): Promise<void> {
-    return await new Promise<void>((resolve, reject) => {
-      try {
-        if (this.db) {
-          const stmt = this.db.prepare(
-            "INSERT INTO reminder (userId, day, month, year, hour, minute, second, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
-          );
-          stmt?.run(userId, day, month, year, hour, minute, second, topic); // Do not care about the changes made as long as it is successful
-          resolve();
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  ) {
+    this.conn.prepare(
+      "INSERT INTO reminder (userId, day, month, year, hour, minute, second, topic) VALUES (?, ?, ?, ?, ?, ?, ?, ?);",
+    ).run(userId, day, month, year, hour, minute, second, topic);
   }
 
-  async deleteReminder(id: number): Promise<void> {
-    return await new Promise<void>((resolve, reject) => {
-      try {
-        if (this.db) {
-          const stmt = this.db.prepare("DELETE FROM reminder WHERE id = ?;");
-          stmt.run(id); // Do not care about the changes made as long as it is successful
-          resolve();
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  deleteReminder(id: number) {
+    this.conn.prepare("DELETE FROM reminder WHERE id = ?;").run(id);
   }
 
-  async deleteOldReminders(): Promise<void> {
-    return await new Promise<void>((resolve, reject) => {
-      try {
-        if (this.db) {
-          const stmt = this.db.prepare(
-            "DELETE FROM reminder WHERE strftime('%s', printf('%04d-%02d-%02d %02d:%02d:%02d', year, month, day, hour, minute, second), 'localtime') < strftime('%s', 'now', 'localtime');",
-          );
-          stmt?.run(); // Do not care about the changes made as long as it is successful
-          resolve();
-        } else {
-          reject("No db set!");
-        }
-      } catch (err) {
-        reject(err);
-      }
-    });
+  deleteOldReminders() {
+    this.conn.prepare(
+      `DELETE FROM reminder WHERE ${REMINDER_TIMESTAMP} < ${NOW_TIMESTAMP};`,
+    ).run();
   }
 
-  async close(): Promise<void> {
-    if (this.db) {
-      return await new Promise<void>((resolve, reject) => {
-        try {
-          this.db?.close();
-          this.db = null;
-          resolve();
-        } catch (err) {
-          reject(err);
-        }
-      });
-    }
+  close() {
+    this.db?.close();
+    this.db = null;
   }
 }
