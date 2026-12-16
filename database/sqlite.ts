@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import type { DateTime } from "luxon";
 
 export type Birthday = {
   id: number;
@@ -29,12 +30,10 @@ export type Reminder = {
   topic: string;
 };
 
-// Reminders are stored as local wall-clock time. Both sides are compared as
-// local wall-clock seconds; strftime returns text, so cast to compare
-// numerically.
-const REMINDER_TIMESTAMP =
-  "CAST(strftime('%s', printf('%04d-%02d-%02d %02d:%02d:%02d', year, month, day, hour, minute, second)) AS INTEGER)";
-const NOW_TIMESTAMP = "CAST(strftime('%s', 'now', 'localtime') AS INTEGER)";
+// Reminders are stored as wall-clock time in TIMEZONE. Zero-padded, they
+// compare correctly as text.
+const REMINDER_TIME =
+  "printf('%04d-%02d-%02d %02d:%02d:%02d', year, month, day, hour, minute, second)";
 
 // node:sqlite is synchronous, so none of these methods need to return
 // promises. Existing `await db.x()` calls keep working unchanged.
@@ -111,11 +110,14 @@ export default class Database {
     ).run(userId, lastMessageTimestamp, xp, lvl, nextLvlXp);
   }
 
-  /** Reminders whose time has come (or passed), oldest first. */
-  getDueReminders(): Reminder[] {
+  /**
+   * Reminders whose time has come (or passed), oldest first. `now` must be
+   * in the same timezone the reminders were stored in (TIMEZONE).
+   */
+  getDueReminders(now: DateTime): Reminder[] {
     return this.conn.prepare(
-      `SELECT * FROM reminder WHERE ${REMINDER_TIMESTAMP} <= ${NOW_TIMESTAMP} ORDER BY year, month, day, hour, minute, second;`,
-    ).all() as Reminder[];
+      `SELECT * FROM reminder WHERE ${REMINDER_TIME} <= ? ORDER BY year, month, day, hour, minute, second;`,
+    ).all(now.toFormat("yyyy-MM-dd HH:mm:ss")) as Reminder[];
   }
 
   addReminder(

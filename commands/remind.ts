@@ -7,6 +7,7 @@ import {
 import { DateTime } from "luxon";
 import Database from "../database/sqlite.ts";
 import { reminderTimeAt, reminderTimeIn } from "../reminder.ts";
+import { getTimezone } from "../utils.ts";
 
 const exportObj = {
   name: "remind",
@@ -117,7 +118,7 @@ const exportObj = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const { options } = interaction;
     const topic = options.getString("topic") ?? "Kein Thema angegeben";
-    const now = DateTime.now();
+    const now = DateTime.now().setZone(getTimezone());
     const time = options.getSubcommand() == "in"
       ? reminderTimeIn(
         now,
