@@ -82,7 +82,7 @@ export default async function handleVoiceStateUpdate(
       }
       if (oldState.streaming != newState.streaming) {
         embed.addFields({
-          name: "Streaming Screen",
+          name: "Bildschirmübertragung",
           value: `${oldState.streaming ? "Ja" : "Nein"} -> ${
             newState.streaming ? "Ja" : "Nein"
           }`,

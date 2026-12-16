@@ -61,18 +61,18 @@ const exportObj = {
                     : "N/A",
                 },
                 {
-                  name: "Latency",
+                  name: "Latenz",
                   value: `${
                     reply.createdTimestamp - interaction.createdTimestamp
                   }ms`,
                 },
                 {
-                  name: "Powered by",
+                  name: "Läuft mit",
                   value:
                     `Deno ${Deno.version.deno} (TypeScript ${Deno.version.typescript}; V8: ${Deno.version.v8})`,
                 },
                 {
-                  name: "Uptime",
+                  name: "Laufzeit",
                   value: `${interaction.client.uptime / 1000}s - <t:${
                     Math.round((now - interaction.client.uptime) / 1000)
                   }:F> (<t:${

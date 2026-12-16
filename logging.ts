@@ -1,4 +1,6 @@
 import { ChannelType, Client, TextChannel } from "discord.js";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { fileExists } from "./utils.ts";
 
 export { default as handleChannelCreate } from "./logging/channel-create.ts";
@@ -20,44 +22,49 @@ export { default as handleGuildRoleUpdate } from "./logging/guild-role-update.ts
 export { default as handleUserUpdate } from "./logging/user-update.ts";
 export { default as handleVoiceStateUpdate } from "./logging/voice-state-update.ts";
 
+type LogConfig = {
+  loggingChannel: string;
+  events: { name: string; channel?: string | null }[];
+};
+
+let logConfig: Promise<LogConfig> | undefined;
+
+// Loaded from the working directory rather than relative to this module, so
+// it also works in binaries built with `deno compile`: there a relative
+// import would look inside the binary, where log-config.ts doesn't exist.
+function loadLogConfig(): Promise<LogConfig> {
+  logConfig ??= (async () => {
+    const path = resolve("log-config.ts");
+    if (!(await fileExists(path))) {
+      console.error(
+        "log-config.ts doesn't exist! Please copy log-config.example.ts to log-config.ts and adjust it's values!",
+      );
+      Deno.exit(1);
+    }
+    return (await import(pathToFileURL(path).href)).default;
+  })();
+  return logConfig;
+}
+
 const logChannels: { [key: string]: TextChannel } = {};
 
-export async function getChannelByEventName(client: Client, eventName: string) {
-  if (!(await fileExists("./log-config.ts"))) {
-    console.error(
-      "log-config.ts doesn't exist! Please copy log-config.example.ts to log-config.ts and adjust it's values!",
-    );
-    Deno.exit(1);
-    return;
-  }
-  const logConfig = (await import("./log-config.ts")).default;
-  //console.log(logConfig);
-  for (const event of logConfig.events) {
-    if (event.name == eventName) {
-      if (event.channel) {
-        if (!(event.channel in logChannels)) {
-          const channel = await client.channels.fetch(
-            event.channel,
-          );
-          if (channel instanceof TextChannel) {
-            logChannels[event.channel] = channel;
-          }
-        }
-        return logChannels[event.channel];
-      } else {
-        if (!(logConfig.loggingChannel in logChannels)) {
-          const channel = await client.channels.fetch(
-            logConfig.loggingChannel,
-          );
-          if (channel instanceof TextChannel) {
-            logChannels[logConfig.loggingChannel] = channel;
-          }
-        }
-        return logChannels[logConfig.loggingChannel];
-      }
+async function fetchLogChannel(client: Client, channelId: string) {
+  if (!(channelId in logChannels)) {
+    const channel = await client.channels.fetch(channelId);
+    if (channel instanceof TextChannel) {
+      logChannels[channelId] = channel;
     }
   }
-  return logChannels[logConfig.loggingChannel];
+  return logChannels[channelId];
+}
+
+export async function getChannelByEventName(client: Client, eventName: string) {
+  const { events, loggingChannel } = await loadLogConfig();
+  const event = events.find((e) => e.name == eventName);
+  if (!event) {
+    return logChannels[loggingChannel];
+  }
+  return await fetchLogChannel(client, event.channel || loggingChannel);
 }
 
 export function getChannelTypeAsString(type: ChannelType) {

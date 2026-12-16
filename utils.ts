@@ -6,6 +6,14 @@ import {
 } from "discord.js";
 import { DateTime } from "luxon";
 
+/**
+ * Timezone used for scheduling background workers and birthday dates.
+ * BIRTHDAY_TIMEZONE is the old name and is still accepted.
+ */
+export function getTimezone(): string | undefined {
+  return Deno.env.get("TIMEZONE") ?? Deno.env.get("BIRTHDAY_TIMEZONE");
+}
+
 export async function fileExists(path: string): Promise<boolean> {
   try {
     await Deno.lstat(path);
