@@ -239,7 +239,7 @@ export default async function handleChannelUpdate(
         }
       }
       embed.addFields({
-        name: `Permission overwrites ${printType}`,
+        name: `Berechtigungsüberschreibungen ${printType}`,
         value: overwriteList.length > 1024
           ? overwriteList.substring(0, 1024)
           : overwriteList,
