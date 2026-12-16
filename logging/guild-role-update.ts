@@ -1,5 +1,6 @@
 import { AuditLogEvent, EmbedBuilder, Events, Role } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildRoleUpdate(
   oldRole: Role,
@@ -95,7 +96,11 @@ export default async function handleGuildRoleUpdate(
       fieldsAdded = true;
     }
   }
-  const updater = await fetchUpdater(newRole);
+  const updater = (await fetchAuditLogEntry(
+    newRole.guild,
+    AuditLogEvent.RoleUpdate,
+    newRole.id,
+  ))?.executor ?? null;
   if (updater) {
     embed.addFields({
       name: "Moderator",
@@ -109,21 +114,4 @@ export default async function handleGuildRoleUpdate(
   await logChannel.send({
     embeds: [embed],
   });
-}
-
-async function fetchUpdater(role: Role) {
-  const fetchedLogs = await role.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.RoleUpdate,
-  });
-  const roleLog = fetchedLogs.entries.first();
-  if (!roleLog) {
-    return null;
-  }
-  const { executor, target } = roleLog;
-  if (target?.id == role.id) {
-    return executor;
-  } else {
-    return null;
-  }
 }

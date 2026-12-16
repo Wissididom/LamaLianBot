@@ -12,14 +12,8 @@ import {
 import { getDatabase, handleApplicationCommands } from "./commands.ts";
 import { scheduleWorkers } from "./background-worker/background-worker.ts";
 import {
-  handleApplicationCommandPermissionsUpdate,
-  handleAutoModerationActionExecution,
-  handleAutoModerationRuleCreate,
-  handleAutoModerationRuleDelete,
-  handleAutoModerationRuleUpdate,
   handleChannelCreate,
   handleChannelDelete,
-  handleChannelPinsUpdate,
   handleChannelUpdate,
   handleGuildBanAdd,
   handleGuildBanRemove,
@@ -32,21 +26,10 @@ import {
   handleGuildRoleCreate,
   handleGuildRoleDelete,
   handleGuildRoleUpdate,
-  handleGuildStickerCreate,
-  handleGuildStickerDelete,
-  handleGuildStickerUpdate,
-  handleGuildUpdate,
-  handleInviteCreate,
-  handleInviteDelete,
-  handleMessageBulkDelete,
   handleMessageDelete,
   handleMessageUpdate,
-  handleStageInstanceCreate,
-  handleStageInstanceDelete,
-  handleStageInstanceUpdate,
   handleUserUpdate,
   handleVoiceStateUpdate,
-  handleWebhooksUpdate,
 } from "./logging.ts";
 import { handleLevelling } from "./levelling.ts";
 import { handleHoneypot } from "./honeypot.ts";
@@ -59,6 +42,12 @@ const exitHandler = async (signal: string) => {
 
 Deno.addSignalListener("SIGINT", () => exitHandler("SIGINT"));
 Deno.addSignalListener("SIGTERM", () => exitHandler("SIGTERM"));
+addEventListener("unhandledrejection", (event) => {
+  // Keep the bot running if an async event handler fails (e.g. missing
+  // audit-log permission or a deleted log channel).
+  event.preventDefault();
+  console.error("Unhandled Rejection:", event.reason);
+});
 addEventListener("error", async (event) => {
   console.error("Uncaught Exception:", event.error);
   await getDatabase().close();
@@ -125,27 +114,9 @@ client.on(Events.InteractionCreate, async (interaction: Interaction) => {
   await handleApplicationCommands(interaction);
 });
 
-client.on(
-  Events.ApplicationCommandPermissionsUpdate,
-  handleApplicationCommandPermissionsUpdate,
-);
-
-client.on(
-  Events.AutoModerationActionExecution,
-  handleAutoModerationActionExecution,
-);
-
-client.on(Events.AutoModerationRuleCreate, handleAutoModerationRuleCreate);
-
-client.on(Events.AutoModerationRuleDelete, handleAutoModerationRuleDelete);
-
-client.on(Events.AutoModerationRuleUpdate, handleAutoModerationRuleUpdate);
-
 client.on(Events.ChannelCreate, handleChannelCreate);
 
 client.on(Events.ChannelDelete, handleChannelDelete);
-
-client.on(Events.ChannelPinsUpdate, handleChannelPinsUpdate);
 
 client.on(Events.ChannelUpdate, handleChannelUpdate);
 
@@ -168,15 +139,7 @@ client.on(Events.GuildMemberRemove, handleGuildMemberRemove);
 
 client.on(Events.GuildMemberUpdate, handleGuildMemberUpdate);
 
-client.on(Events.GuildUpdate, handleGuildUpdate);
-
-client.on(Events.InviteCreate, handleInviteCreate);
-
-client.on(Events.InviteDelete, handleInviteDelete);
-
 client.on(Events.MessageDelete, handleMessageDelete);
-
-client.on(Events.MessageBulkDelete, handleMessageBulkDelete);
 
 client.on(Events.MessageUpdate, handleMessageUpdate);
 
@@ -186,23 +149,9 @@ client.on(Events.GuildRoleDelete, handleGuildRoleDelete);
 
 client.on(Events.GuildRoleUpdate, handleGuildRoleUpdate);
 
-client.on(Events.StageInstanceCreate, handleStageInstanceCreate);
-
-client.on(Events.StageInstanceDelete, handleStageInstanceDelete);
-
-client.on(Events.StageInstanceUpdate, handleStageInstanceUpdate);
-
-client.on(Events.GuildStickerCreate, handleGuildStickerCreate);
-
-client.on(Events.GuildStickerDelete, handleGuildStickerDelete);
-
-client.on(Events.GuildStickerUpdate, handleGuildStickerUpdate);
-
 client.on(Events.UserUpdate, handleUserUpdate);
 
 client.on(Events.VoiceStateUpdate, handleVoiceStateUpdate);
-
-client.on(Events.WebhooksUpdate, handleWebhooksUpdate);
 
 if (!Deno.env.has("DISCORD_TOKEN")) {
   console.log(

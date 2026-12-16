@@ -14,6 +14,7 @@ import {
   User,
 } from "discord.js";
 import { getChannelByEventName, getChannelTypeAsString } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleChannelUpdate(
   oldChannel: DMChannel | GuildChannel,
@@ -246,7 +247,11 @@ export default async function handleChannelUpdate(
       });
     }
   }
-  const updater = await fetchUpdater(newChannel);
+  const updater = (await fetchAuditLogEntry(
+    newChannel.guild,
+    AuditLogEvent.ChannelUpdate,
+    newChannel.id,
+  ))?.executor ?? null;
   if (updater) {
     embed.addFields({
       name: "Moderator",
@@ -258,23 +263,6 @@ export default async function handleChannelUpdate(
   await logChannel.send({
     embeds: [embed],
   });
-}
-
-async function fetchUpdater(channel: GuildChannel) {
-  const fetchedLogs = await channel.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.ChannelUpdate,
-  });
-  const channelUpdateLog = fetchedLogs.entries.first();
-  if (!channelUpdateLog) {
-    return null;
-  }
-  const { executor, target } = channelUpdateLog;
-  if (target.id == channel.id) {
-    return executor;
-  } else {
-    return null;
-  }
 }
 
 function convertChangesToAssociativeArray(changes: AuditLogChange[]) {
@@ -297,38 +285,22 @@ async function fetchChannelOverwrite(
     | AuditLogEvent.ChannelOverwriteDelete
     | AuditLogEvent.ChannelOverwriteUpdate,
 ) {
-  const fetchedLogs = await channel.guild.fetchAuditLogs({
-    limit: 1,
-    type,
-  });
-  const channelOverwriteLog = fetchedLogs.entries.first();
-  if (!channelOverwriteLog) {
+  const entry = await fetchAuditLogEntry(channel.guild, type, channel.id);
+  if (!entry) {
     return null;
   }
-  const { executor, target, extra, changes, reason } = channelOverwriteLog;
-  if (target?.id == channel.id) {
-    if (extra instanceof Role) {
-      return {
-        type,
-        updater: executor,
-        role: extra,
-        user: null,
-        changes,
-        reason,
-      };
-    } else {
-      return {
-        type,
-        updater: executor,
-        role: null,
-        user: extra,
-        changes,
-        reason,
-      };
-    }
-  } else {
-    return null;
+  const { executor, extra, changes, reason } = entry;
+  if (extra instanceof Role) {
+    return {
+      type,
+      updater: executor,
+      role: extra,
+      user: null,
+      changes,
+      reason,
+    };
   }
+  return { type, updater: executor, role: null, user: extra, changes, reason };
 }
 
 function getPermissionNames(permissions: PermissionsBitField) {

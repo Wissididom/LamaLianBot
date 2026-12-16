@@ -6,6 +6,7 @@ import {
   GuildBan,
 } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildBanAdd(ban: GuildBan) {
   const logChannel = await getChannelByEventName(
@@ -21,7 +22,11 @@ export default async function handleGuildBanAdd(ban: GuildBan) {
     ban.user.displayAvatarURL(),
     { name: "avatar.gif" },
   );
-  const banner = await fetchBanner(ban);
+  const banner = (await fetchAuditLogEntry(
+    ban.guild,
+    AuditLogEvent.MemberBanAdd,
+    ban.user.id,
+  ))?.executor ?? null;
   await logChannel.send({
     embeds: [
       new EmbedBuilder()
@@ -63,21 +68,4 @@ export default async function handleGuildBanAdd(ban: GuildBan) {
     ],
     files: [banUserAvatarAttachment],
   });
-}
-
-async function fetchBanner(ban: GuildBan) {
-  const fetchedLogs = await ban.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.MemberBanAdd,
-  });
-  const banLog = fetchedLogs.entries.first();
-  if (!banLog) {
-    return null;
-  }
-  const { executor, target } = banLog;
-  if (target?.id == ban.user.id) {
-    return executor;
-  } else {
-    return null;
-  }
 }

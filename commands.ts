@@ -33,84 +33,42 @@ export function getDatabase() {
   return db;
 }
 
-function getFilenameWithoutExtension(filename: string) {
-  const baseName = filename.replace(/\\/g, "/").split("/").pop() ?? "";
-  return baseName.replace(/\.[^/.]+$/, "");
-}
-
-function getAvailableDefaultCommandNames() {
-  const commands: string[] = [];
-  for (const entry of Deno.readDirSync("./commands")) {
-    if (entry.isFile) {
-      const name = getFilenameWithoutExtension(entry.name);
-      commands.push(name);
-    }
-  }
-  return commands;
-}
-
-function getCommandObject(commandName: string) {
-  switch (commandName) {
-    case "ban":
-      return Ban;
-    case "clear":
-      return Clear;
-    case "kick":
-      return Kick;
-    case "mute":
-      return Mute;
-    case "unban":
-      return Unban;
-    case "unmute":
-      return Unmute;
-    case "warn":
-      return Warn;
-    case "userinfo":
-      return UserInfo;
-    case "roleinfo":
-      return RoleInfo;
-    case "serverinfo":
-      return ServerInfo;
-    case "set-avatar":
-      return SetAvatar;
-    case "set-banner":
-      return SetBanner;
-    case "set-username":
-      return SetUsername;
-    case "remember-birthday":
-      return RememberBirthday;
-    case "forget-birthday":
-      return ForgetBirthday;
-    case "birthday":
-      return Birthday;
-    case "next-birthdays":
-      return NextBirthdays;
-    case "set-user-birthday":
-      return SetUserBirthday;
-    case "unset-user-birthday":
-      return UnsetUserBirthday;
-    case "remind":
-      return Remind;
-    case "rank":
-      return Rank;
-    case "levels":
-      return Levels;
-    case "setup":
-      return Setup;
-    case "ping":
-      return Ping;
-    case "bonbon-reminder-auth":
-      return BonbonReminderAuth;
-    default:
-      throw "Invalid command!";
-  }
-}
+const commands = [
+  Ban,
+  Birthday,
+  BonbonReminderAuth,
+  Clear,
+  ForgetBirthday,
+  Kick,
+  Levels,
+  Mute,
+  NextBirthdays,
+  Ping,
+  Rank,
+  RememberBirthday,
+  Remind,
+  RoleInfo,
+  ServerInfo,
+  SetAvatar,
+  SetBanner,
+  SetUserBirthday,
+  SetUsername,
+  Setup,
+  Unban,
+  Unmute,
+  UnsetUserBirthday,
+  UserInfo,
+  Warn,
+];
 
 export async function handleApplicationCommands(interaction: Interaction) {
   if (interaction.isCommand()) {
-    const { name, permissions, runInteraction } = getCommandObject(
-      interaction.commandName,
-    );
+    const command = commands.find((c) => c.name === interaction.commandName);
+    if (!command) {
+      console.error(`Unknown command: ${interaction.commandName}`);
+      return;
+    }
+    const { name, permissions, runInteraction } = command;
     if (permissions.length < 1) {
       return await runInteraction(interaction, db);
     }
@@ -130,17 +88,11 @@ export async function handleApplicationCommands(interaction: Interaction) {
     });
   }
   /*if (interaction.isAutocomplete()) {
-    const { runAutocomplete } = getCommandObject(interaction.commandName);
-    return runAutocomplete(interaction, db);
+    const command = commands.find((c) => c.name === interaction.commandName);
+    return command?.runAutocomplete(interaction, db);
   }*/
 }
 
 export function getRegisterArray() {
-  const defaultCommandNames = getAvailableDefaultCommandNames();
-  const registerArray = [];
-  for (let i = 0; i < defaultCommandNames.length; i++) {
-    const commandObject = getCommandObject(defaultCommandNames[i]);
-    registerArray.push(commandObject.registerObject());
-  }
-  return registerArray;
+  return commands.map((command) => command.registerObject());
 }

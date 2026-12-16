@@ -1,4 +1,9 @@
-import { GuildMemberManager, UserResolvable } from "discord.js";
+import {
+  AuditLogEvent,
+  Guild,
+  GuildMemberManager,
+  UserResolvable,
+} from "discord.js";
 import { DateTime } from "luxon";
 
 export async function fileExists(path: string): Promise<boolean> {
@@ -25,6 +30,21 @@ export async function fetchMember(
     }
     throw err;
   }
+}
+
+/**
+ * Fetches the most recent audit log entry of the given type and returns it
+ * only if it targets `targetId`; otherwise returns null.
+ */
+export async function fetchAuditLogEntry<Event extends AuditLogEvent>(
+  guild: Guild,
+  type: Event,
+  targetId: string,
+) {
+  const fetchedLogs = await guild.fetchAuditLogs({ limit: 1, type });
+  const entry = fetchedLogs.entries.first();
+  const target = entry?.target as { id?: string } | null | undefined;
+  return entry && target?.id == targetId ? entry : null;
 }
 
 export function isLeapYear(year: number): boolean {

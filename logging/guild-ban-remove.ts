@@ -6,6 +6,7 @@ import {
   GuildBan,
 } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildBanRemove(ban: GuildBan) {
   const logChannel = await getChannelByEventName(
@@ -13,7 +14,11 @@ export default async function handleGuildBanRemove(ban: GuildBan) {
     Events.GuildBanRemove,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
-  const fetchedUnbanner = await fetchUnbanner(ban);
+  const fetchedUnbanner = await fetchAuditLogEntry(
+    ban.guild,
+    AuditLogEvent.MemberBanRemove,
+    ban.user.id,
+  );
   if (!ban.reason) {
     ban.reason = fetchedUnbanner?.reason;
   }
@@ -66,21 +71,4 @@ export default async function handleGuildBanRemove(ban: GuildBan) {
     ],
     files: [banUserAvatarAttachment],
   });
-}
-
-async function fetchUnbanner(ban: GuildBan) {
-  const fetchedLogs = await ban.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.MemberBanRemove,
-  });
-  const banLog = fetchedLogs.entries.first();
-  if (!banLog) {
-    return null;
-  }
-  const { executor, target, reason } = banLog;
-  if (target?.id == ban.user.id) {
-    return { executor, reason };
-  } else {
-    return null;
-  }
 }
