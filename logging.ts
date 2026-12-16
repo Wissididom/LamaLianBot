@@ -62,7 +62,7 @@ export async function getChannelByEventName(client: Client, eventName: string) {
   const { events, loggingChannel } = await loadLogConfig();
   const event = events.find((e) => e.name == eventName);
   if (!event) {
-    return logChannels[loggingChannel];
+    return undefined; // Events not listed in log-config.ts aren't logged.
   }
   return await fetchLogChannel(client, event.channel || loggingChannel);
 }

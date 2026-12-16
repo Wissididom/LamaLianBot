@@ -90,6 +90,18 @@ export default {
       ignoredRoles: [],
     },
     {
+      name: Events.GuildEmojiDelete, // Emoji Delete
+      channel: null,
+      ignoredChannels: [],
+      ignoredRoles: [],
+    },
+    {
+      name: Events.GuildEmojiUpdate, // Emoji Update
+      channel: null,
+      ignoredChannels: [],
+      ignoredRoles: [],
+    },
+    {
       name: Events.UserUpdate, // User Update
       channel: null,
       ignoredChannels: [],
