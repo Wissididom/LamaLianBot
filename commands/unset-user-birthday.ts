@@ -25,7 +25,16 @@ const exportObj = {
       await interaction.deferReply();
       const user = interaction.options.getUser("user");
       try {
-        if (user) {
+        if (user && !db.getBirthday(user.id)) {
+          await interaction.editReply({
+            embeds: [
+              new EmbedBuilder().setDescription(
+                `Ich kenne den Geburtstag von <@${user.id}> noch nicht, es gibt also nichts zu löschen!`,
+              ),
+            ],
+            allowedMentions: { parse: [] }, // Prevent pings of other people
+          });
+        } else if (user) {
           await db.deleteBirthday(user.id);
           await interaction.editReply({
             embeds: [
@@ -50,7 +59,9 @@ const exportObj = {
           embeds: [
             new EmbedBuilder().setDescription(
               user
-                ? `Geburtstag von <@${user.id}> konnte nicht gelöscht werden!`
+                ? `Geburtstag von <@${user.id}> konnte nicht gelöscht werden: ${
+                  (err as Error).message
+                }`
                 : "Es wurde eine Ausnahme geworfen und es war kein User angegeben! Wie hast du das geschafft?!",
             ),
           ],

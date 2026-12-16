@@ -13,6 +13,16 @@ const exportObj = {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
       await interaction.deferReply();
       try {
+        if (!db.getBirthday(interaction.user.id)) {
+          await interaction.editReply({
+            embeds: [
+              new EmbedBuilder().setDescription(
+                "Ich kenne deinen Geburtstag noch nicht, es gibt also nichts zu löschen!",
+              ),
+            ],
+          });
+          return;
+        }
         await db.deleteBirthday(interaction.user.id);
         await interaction.editReply({
           embeds: [
@@ -26,7 +36,9 @@ const exportObj = {
         await interaction.editReply({
           embeds: [
             new EmbedBuilder().setDescription(
-              `Geburtstag von <@${interaction.user.id}> konnte nicht gelöscht werden!`,
+              `Geburtstag von <@${interaction.user.id}> konnte nicht gelöscht werden: ${
+                (err as Error).message
+              }`,
             ),
           ],
           allowedMentions: { parse: [] }, // Prevent pings of other people
