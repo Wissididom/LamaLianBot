@@ -7,6 +7,7 @@ import {
   PartialMessage,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
+import { getDatabase } from "../commands.ts";
 
 export default async function handleMessageUpdate(
   oldMessage: OmitPartialGroupDMChannel<Message<boolean> | PartialMessage>,
@@ -36,17 +37,20 @@ export default async function handleMessageUpdate(
     : newMessage.author
     ? `<@${newMessage.author.id}> (\`${newMessage.author.displayName}\` - \`${newMessage.author.username}\` - ${newMessage.author.id})`
     : "N/A";
-  if (oldMessage.content == newMessage.content) {
+  // Not cached (e.g. sent before a restart): use the stored copy, if any.
+  const oldContent = oldMessage.content ??
+    getDatabase().getStoredMessage(newMessage.id)?.content ?? null;
+  if (oldContent == newMessage.content) {
     // Don't handle event if content is the same
     return;
   }
   let description;
-  if (oldMessage.content) {
+  if (oldContent) {
     if (newMessage.content) {
       description =
-        `**alte Nachricht**:\n${oldMessage.content}\n\n**neue Nachricht**:\n${newMessage.content}`;
+        `**alte Nachricht**:\n${oldContent}\n\n**neue Nachricht**:\n${newMessage.content}`;
     } else {
-      description = `**alte Nachricht**:\n${oldMessage.content}`;
+      description = `**alte Nachricht**:\n${oldContent}`;
     }
   } else {
     if (newMessage.content) {

@@ -34,6 +34,7 @@ import {
 import { handleLevelling } from "./levelling.ts";
 import { handleHoneypot } from "./honeypot.ts";
 import { rememberRemovedMember } from "./member-history.ts";
+import { forgetStoredMessage, storeMessage } from "./message-store.ts";
 
 const exitHandler = async (signal: string) => {
   console.log(`Received ${signal}`);
@@ -105,6 +106,9 @@ client.on(Events.ClientReady, () => {
 });
 
 client.on(Events.MessageCreate, async (msg: Message) => {
+  storeMessage(msg).catch((err) =>
+    console.error(`Failed to store message ${msg.id}:`, err)
+  );
   if (msg.author.system) {
     return; // Ignore system messages
   } else if (msg.author.bot) {
@@ -153,9 +157,23 @@ client.on(Events.GuildMemberRemove, handleGuildMemberRemove);
 
 client.on(Events.GuildMemberUpdate, handleGuildMemberUpdate);
 
-client.on(Events.MessageDelete, handleMessageDelete);
+// The log handlers read the stored copy, so only update or forget it after
+// they are done.
+client.on(Events.MessageDelete, async (message) => {
+  try {
+    await handleMessageDelete(message);
+  } finally {
+    forgetStoredMessage(message.id);
+  }
+});
 
-client.on(Events.MessageUpdate, handleMessageUpdate);
+client.on(Events.MessageUpdate, async (oldMessage, newMessage) => {
+  try {
+    await handleMessageUpdate(oldMessage, newMessage);
+  } finally {
+    await storeMessage(newMessage);
+  }
+});
 
 client.on(Events.GuildRoleCreate, handleGuildRoleCreate);
 

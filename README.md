@@ -68,6 +68,7 @@ wird unter `./database/sqlite.db` angelegt.
 | `BIRTHDAY_WISHING_MESSAGE_WITH_AGE`         | Nachricht mit Alter; `<mention>` und `<age>` werden ersetzt                                                                         |
 | `BIRTHDAY_ROLE_ID`                          | Rolle, die Geburtstagskinder für den Tag bekommen                                                                                   |
 | `EXTENDED_VOICE_LOGS`                       | `true` loggt auch Stumm/Taub/Bildschirmübertragung in Sprachkanälen                                                                 |
+| `MESSAGE_RETENTION_DAYS`                    | Wie viele Tage Nachrichten für die Lösch- und Bearbeitungs-Logs gespeichert werden (Standard `30`, `0` = aus)                       |
 | `USE_LEVELLING`                             | `true` aktiviert das Level-System                                                                                                   |
 | `LEVELUP_MESSAGE`                           | Level-Up-Nachricht; `{player}` und `{level}` werden ersetzt                                                                         |
 | `LEVELUP_CHANNEL`                           | Kanal-ID, `DM` oder leer (= Kanal der Nachricht)                                                                                    |
@@ -94,6 +95,17 @@ zu bestimmten Kanälen bzw. Rollen:
 - Mitglied bearbeitet: die hinzugefügten bzw. entfernten Rollen
 
 Ist eine der betroffenen IDs gelistet, wird das Event nicht geloggt.
+
+### Gespeicherte Nachrichten
+
+Damit gelöschte und bearbeitete Nachrichten auch nach einem Neustart noch mit
+Inhalt geloggt werden können, speichert der Bot Nachrichtentexte in der
+Datenbank. Gespeichert wird nur, was auch geloggt würde: Nachrichten in Kanälen,
+für die `MessageDelete` oder `MessageUpdate` in `log-config.ts` aktiv ist und
+die nicht in `ignoredChannels` stehen. Eigene Nachrichten des Bots und DMs
+werden nicht gespeichert. Einträge werden nach dem Loggen einer Löschung
+entfernt und spätestens `MESSAGE_RETENTION_DAYS` Tage nach dem Senden bzw. der
+letzten Bearbeitung gelöscht (täglich um 04:00).
 
 ### `twitch-notifications.json`
 

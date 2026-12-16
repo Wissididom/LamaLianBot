@@ -7,6 +7,7 @@ import {
   PartialMessage,
 } from "discord.js";
 import { getChannelByEventName, isIgnored } from "../logging.ts";
+import { getDatabase } from "../commands.ts";
 
 export default async function handleMessageDelete(
   message: OmitPartialGroupDMChannel<Message<boolean> | PartialMessage>,
@@ -27,10 +28,19 @@ export default async function handleMessageDelete(
   const timestamp = Math.floor(
     new Date(message.createdTimestamp).getTime() / 1000,
   );
+  // Not cached (e.g. sent before a restart): use the stored copy, if any.
+  const stored = message.content
+    ? undefined
+    : getDatabase().getStoredMessage(message.id);
+  const content = message.content || stored?.content;
+  const authorUser = message.author ??
+    (stored
+      ? await message.client.users.fetch(stored.authorId).catch(() => null)
+      : null);
   const author = message.member
     ? `<@${message.member.id}> (\`${message.member.displayName}\` - \`${message.member.user.username}\` - ${message.member.id})`
-    : message.author
-    ? `<@${message.author.id}> (\`${message.author.displayName}\` - \`${message.author.username}\` - ${message.author.id})`
+    : authorUser
+    ? `<@${authorUser.id}> (\`${authorUser.displayName}\` - \`${authorUser.username}\` - ${authorUser.id})`
     : "N/A";
   let memberAvatarAttachment = null;
   if (message.member) {
@@ -38,9 +48,9 @@ export default async function handleMessageDelete(
       message.member.displayAvatarURL(),
       { name: "avatar.gif" },
     );
-  } else if (message.author) {
+  } else if (authorUser) {
     memberAvatarAttachment = new AttachmentBuilder(
-      message.author.displayAvatarURL(),
+      authorUser.displayAvatarURL(),
       { name: "avatar.gif" },
     );
   }
@@ -73,12 +83,12 @@ export default async function handleMessageDelete(
     .setThumbnail("attachment://avatar.gif")
     .setFooter({
       text: `Nutzer-ID: ${
-        (message.member ? message.member.id : message.author?.id) ?? "N/A"
+        (message.member ? message.member.id : authorUser?.id) ?? "N/A"
       }`,
     })
     .setTimestamp();
-  if (message.content) {
-    embed.setDescription(`**Nachricht**:\n${message.content}`);
+  if (content) {
+    embed.setDescription(`**Nachricht**:\n${content}`);
   }
   const attachment = message.attachments.first();
   if (attachment && attachment.contentType?.startsWith("image/")) {

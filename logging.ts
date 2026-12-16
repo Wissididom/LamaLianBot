@@ -100,6 +100,16 @@ export async function isIgnored(
     (ids.roleIds ?? []).some((id) => id != null && ignoredRoles.includes(id));
 }
 
+/** Whether `eventName` is listed in log-config.ts and not ignored for `ids`. */
+export async function isLogged(
+  eventName: string,
+  ids: Parameters<typeof isIgnored>[1],
+): Promise<boolean> {
+  const { events } = await loadLogConfig();
+  return events.some((e) => e.name == eventName) &&
+    !(await isIgnored(eventName, ids));
+}
+
 export function getChannelTypeAsString(type: ChannelType) {
   switch (type) {
     case ChannelType.AnnouncementThread:
