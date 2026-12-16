@@ -4,67 +4,9 @@ import {
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
+import { DateTime } from "luxon";
 import Database from "../database/sqlite.ts";
-
-function getWeekdayFromIndex(weekdayIndex: number) {
-  switch (weekdayIndex) {
-    case 0:
-      return "Sonntag";
-    case 1:
-      return "Montag";
-    case 2:
-      return "Dienstag";
-    case 3:
-      return "Mittwoch";
-    case 4:
-      return "Donnerstag";
-    case 5:
-      return "Freitag";
-    case 6:
-      return "Samstag";
-    default:
-      return null;
-  }
-}
-
-function dateAdd(date: Date, amount: number, unit: string) {
-  const ret = new Date(date); // Don't modify original date
-  const checkRollover = () => {
-    if (ret.getDate() != date.getDate()) ret.setDate(0);
-  };
-  switch (unit.toString().toLowerCase()) {
-    case "years":
-      ret.setFullYear(ret.getFullYear() + amount);
-      checkRollover();
-      break;
-    case "quarters":
-      ret.setMonth(ret.getMonth() + 3 * amount);
-      checkRollover();
-      break;
-    case "months":
-      ret.setMonth(ret.getMonth() + amount);
-      checkRollover();
-      break;
-    case "weeks":
-      ret.setDate(ret.getDate() + 7 * amount);
-      break;
-    case "days":
-      ret.setDate(ret.getDate() + amount);
-      break;
-    case "hours":
-      ret.setTime(ret.getTime() + amount * 3600000);
-      break;
-    case "minutes":
-      ret.setTime(ret.getTime() + amount * 60000);
-      break;
-    case "seconds":
-      ret.setTime(ret.getTime() + amount * 1000);
-      break;
-    default:
-      return undefined;
-  }
-  return ret;
-}
+import { reminderTimeAt, reminderTimeIn } from "../reminder.ts";
 
 const exportObj = {
   name: "remind",
@@ -150,6 +92,7 @@ const exportObj = {
                 "In welcher Menge an Einheiten soll eine Erinnerung gesendet werden",
               )
               .setRequired(true)
+              .setMinValue(1)
           )
           .addStringOption((option) =>
             option
@@ -168,147 +111,55 @@ const exportObj = {
           )
       ),
   runInteraction: async (interaction: Interaction, db: Database) => {
-    if (interaction.guild?.available && interaction.isChatInputCommand()) {
-      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const subcommand = interaction.options.getSubcommand();
-      const topic = interaction.options.getString("topic") ??
-        "Kein Thema angegeben";
-      switch (subcommand) {
-        case "in": {
-          const amount = interaction.options.getInteger("amount") ?? 1;
-          const unit = interaction.options.getString("unit") ?? "minutes";
-          const targetTime = dateAdd(new Date(), amount, unit);
-          if (!targetTime) {
-            await interaction.editReply({
-              embeds: [
-                new EmbedBuilder().setDescription(
-                  `Ungültige Einheit angegeben (${unit})!`,
-                ),
-              ],
-              allowedMentions: { parse: [] }, // Prevent pings of other people
-            });
-            return;
-          }
-          const weekday = getWeekdayFromIndex(targetTime.getDay());
-          try {
-            await db.addReminder(
-              interaction.user.id,
-              targetTime.getDate(),
-              targetTime.getMonth() + 1,
-              targetTime.getFullYear(),
-              targetTime.getHours(),
-              targetTime.getMinutes(),
-              targetTime.getSeconds(),
-              topic,
-            );
-            await interaction.editReply({
-              embeds: [
-                new EmbedBuilder().setDescription(
-                  `Notiert! Ich werde dich am ${weekday}, den ${
-                    targetTime.getDate().toString().padStart(2, "0")
-                  }.${
-                    (targetTime.getMonth() + 1).toString().padStart(2, "0")
-                  }.${
-                    targetTime.getFullYear().toString().padStart(4, "0")
-                  } um ${targetTime.getHours().toString().padStart(2, "0")}:${
-                    targetTime.getMinutes().toString().padStart(2, "0")
-                  } Uhr an "${topic}" erinnern (vorrausgesetzt DMs sind offen)`,
-                ),
-              ],
-              allowedMentions: { parse: [] }, // Prevent pings of other people
-            });
-          } catch (err) {
-            await interaction.editReply({
-              embeds: [
-                new EmbedBuilder().setDescription(
-                  `Konnte den Reminder nicht speichern: ${
-                    (err as Error).message
-                  }!`,
-                ),
-              ],
-              allowedMentions: { parse: [] }, // Prevent pings of other people
-            });
-          }
-          break;
-        }
-        case "at": {
-          const hours = interaction.options.getInteger("hours");
-          const minutes = interaction.options.getInteger("minutes");
-          const seconds = interaction.options.getInteger("seconds") ?? 0;
-          let year = interaction.options.getInteger("year");
-          let month = interaction.options.getInteger("month");
-          let day = interaction.options.getInteger("day");
-          let targetTime = null;
-          if (day == null || month == null || year == null) {
-            targetTime = new Date();
-            targetTime.setHours(
-              hours ?? targetTime.getHours(),
-              minutes ?? targetTime.getMinutes(),
-              seconds,
-              0,
-            );
-            if (targetTime > new Date()) {
-              day = targetTime.getDate();
-              month = targetTime.getMonth() + 1;
-              year = targetTime.getFullYear();
-            } else {
-              targetTime.setDate(targetTime.getDate() + 1);
-              day = targetTime.getDate();
-              month = targetTime.getMonth() + 1;
-              year = targetTime.getFullYear();
-            }
-          } else {
-            targetTime = new Date(
-              year,
-              month - 1,
-              day,
-              hours ?? new Date().getHours(),
-              minutes ?? new Date().getMinutes(),
-              seconds,
-            );
-          }
-          const weekday = getWeekdayFromIndex(targetTime.getDay());
-          try {
-            await db.addReminder(
-              interaction.user.id,
-              day,
-              month,
-              year,
-              targetTime.getHours(),
-              targetTime.getMinutes(),
-              seconds,
-              topic,
-            );
-            await interaction.editReply({
-              embeds: [
-                new EmbedBuilder().setDescription(
-                  `Notiert! Ich werde dich am ${weekday}, den ${
-                    day.toString().padStart(2, "0")
-                  }.${month.toString().padStart(2, "0")}.${
-                    year.toString().padStart(4, "0")
-                  } um ${targetTime.getHours().toString().padStart(2, "0")}:${
-                    targetTime.getMinutes().toString().padStart(2, "0")
-                  } Uhr an "${topic}" erinnern (vorrausgesetzt DMs sind offen)`,
-                ),
-              ],
-              allowedMentions: { parse: [] }, // Prevent pings of other people
-            });
-          } catch (err) {
-            await interaction.editReply({
-              embeds: [
-                new EmbedBuilder().setDescription(
-                  `Konnte den Reminder nicht speichern: ${
-                    (err as Error).message
-                  }!`,
-                ),
-              ],
-              allowedMentions: { parse: [] }, // Prevent pings of other people
-            });
-          }
-          break;
-        }
+    if (!interaction.guild?.available || !interaction.isChatInputCommand()) {
+      return;
+    }
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    const { options } = interaction;
+    const topic = options.getString("topic") ?? "Kein Thema angegeben";
+    const now = DateTime.now();
+    const time = options.getSubcommand() == "in"
+      ? reminderTimeIn(
+        now,
+        options.getInteger("amount") ?? 1,
+        options.getString("unit") ?? "minutes",
+      )
+      : reminderTimeAt(now, {
+        hours: options.getInteger("hours", true),
+        minutes: options.getInteger("minutes", true),
+        seconds: options.getInteger("seconds"),
+        year: options.getInteger("year"),
+        month: options.getInteger("month"),
+        day: options.getInteger("day"),
+      });
+    let reply: string;
+    if (typeof time == "string") {
+      reply = time;
+    } else {
+      try {
+        await db.addReminder(
+          interaction.user.id,
+          time.day,
+          time.month,
+          time.year,
+          time.hour,
+          time.minute,
+          time.second,
+          topic,
+        );
+        reply = `Notiert! Ich werde dich am ${
+          time.setLocale("de").toFormat("cccc, 'den' dd.MM.yyyy 'um' HH:mm")
+        } Uhr an "${topic}" erinnern (vorausgesetzt DMs sind offen)`;
+      } catch (err) {
+        reply = `Konnte den Reminder nicht speichern: ${
+          (err as Error).message
+        }!`;
       }
     }
+    await interaction.editReply({
+      embeds: [new EmbedBuilder().setDescription(reply)],
+      allowedMentions: { parse: [] }, // Prevent pings of other people
+    });
   },
 };
 
