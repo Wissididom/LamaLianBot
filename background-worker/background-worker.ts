@@ -1,6 +1,7 @@
 import BirthdayRoleWorker from "./birthday-role-worker.ts";
 import BirthdayMessageWorker from "./birthday-message-worker.ts";
 import BonbonReminderWorker from "./bonbon-reminder.ts";
+import MessageCleanupWorker from "./message-cleanup-worker.ts";
 import RemindWorker from "./remind-worker.ts";
 import TwitchLiveWorker from "./twitch-live-worker.ts";
 import { schedule } from "node-cron";
@@ -12,6 +13,7 @@ const workers = [
   BirthdayRoleWorker,
   BirthdayMessageWorker,
   BonbonReminderWorker,
+  MessageCleanupWorker,
   RemindWorker,
   TwitchLiveWorker,
 ];

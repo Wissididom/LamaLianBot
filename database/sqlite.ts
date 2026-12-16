@@ -30,6 +30,17 @@ export type Reminder = {
   topic: string;
 };
 
+export type StoredMessage = {
+  id: string;
+  channelId: string;
+  authorId: string;
+  content: string;
+  /** When the message was created on Discord (ms). */
+  createdTimestamp: number;
+  /** When it was stored or last edited (ms); used for expiry. */
+  storedAt: number;
+};
+
 // Reminders are stored as wall-clock time in TIMEZONE. Zero-padded, they
 // compare correctly as text.
 const REMINDER_TIME =
@@ -47,6 +58,8 @@ export default class Database {
       CREATE TABLE IF NOT EXISTS birthdays (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT UNIQUE, year INT, month INT, day INT);
       CREATE TABLE IF NOT EXISTS levelling (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT UNIQUE, lastMessageTimestamp INT, xp INT, lvl INT, nextLvlXp INT);
       CREATE TABLE IF NOT EXISTS reminder (id INTEGER PRIMARY KEY AUTOINCREMENT, userId TEXT, day INT, month INT, year INT, hour INT, minute INT, second INT, topic TEXT);
+      CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, channelId TEXT, authorId TEXT, content TEXT, createdTimestamp INT, storedAt INT);
+      CREATE INDEX IF NOT EXISTS messages_storedAt ON messages (storedAt);
     `);
     console.log("Successfully made sure all tables exist");
   }
@@ -137,6 +150,39 @@ export default class Database {
 
   deleteReminder(id: number) {
     this.conn.prepare("DELETE FROM reminder WHERE id = ?;").run(id);
+  }
+
+  /** Inserts or replaces a stored message. */
+  storeMessage(message: StoredMessage) {
+    this.conn.prepare(
+      "INSERT INTO messages (id, channelId, authorId, content, createdTimestamp, storedAt) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET content = excluded.content, storedAt = excluded.storedAt;",
+    ).run(
+      message.id,
+      message.channelId,
+      message.authorId,
+      message.content,
+      message.createdTimestamp,
+      message.storedAt,
+    );
+  }
+
+  getStoredMessage(id: string): StoredMessage | undefined {
+    return this.conn.prepare("SELECT * FROM messages WHERE id = ?;").get(
+      id,
+    ) as StoredMessage | undefined;
+  }
+
+  deleteStoredMessage(id: string) {
+    this.conn.prepare("DELETE FROM messages WHERE id = ?;").run(id);
+  }
+
+  /** Deletes messages stored or last edited before `timestamp` (ms). */
+  deleteMessagesStoredBefore(timestamp: number): number {
+    return Number(
+      this.conn.prepare("DELETE FROM messages WHERE storedAt < ?;").run(
+        timestamp,
+      ).changes,
+    );
   }
 
   close() {
