@@ -27,7 +27,7 @@ async function getLevellingRankResponseObject(db: Database, user: User) {
                 databaseTable[i].nextLvlXp
               } XP)`,
             },
-          ),
+          ).setFooter({ text: `Nutzer-ID: ${user.id}` }),
         ],
       };
     }
@@ -38,7 +38,8 @@ async function getLevellingRankResponseObject(db: Database, user: User) {
         .setTitle("Kein Levelling-Eintrag")
         .setDescription(
           `Es konnt kein Levelling-Eintrag für <@${user.id}> (\`${user.displayName}\` - \`${user.username}\`) gefunden werden!`,
-        ),
+        )
+        .setFooter({ text: `Nutzer-ID: ${user.id}` }),
     ],
   };
 }
