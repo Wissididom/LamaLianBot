@@ -1,5 +1,6 @@
 import { AuditLogEvent, EmbedBuilder, Events, Role } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildRoleDelete(role: Role) {
   const logChannel = await getChannelByEventName(
@@ -55,7 +56,9 @@ export default async function handleGuildRoleDelete(role: Role) {
     )
     .setFooter({ text: `Role-ID: ${role.id}` })
     .setTimestamp();
-  const deleter = await fetchDeleter(role);
+  const deleter =
+    (await fetchAuditLogEntry(role.guild, AuditLogEvent.RoleDelete, role.id))
+      ?.executor ?? null;
   if (deleter) {
     embed.addFields({
       name: "Moderator",
@@ -67,21 +70,4 @@ export default async function handleGuildRoleDelete(role: Role) {
   await logChannel.send({
     embeds: [embed],
   });
-}
-
-async function fetchDeleter(role: Role) {
-  const fetchedLogs = await role.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.RoleDelete,
-  });
-  const roleLog = fetchedLogs.entries.first();
-  if (!roleLog) {
-    return null;
-  }
-  const { executor, target } = roleLog;
-  if (target?.id == role.id) {
-    return executor;
-  } else {
-    return null;
-  }
 }

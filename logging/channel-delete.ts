@@ -6,6 +6,7 @@ import {
   GuildChannel,
 } from "discord.js";
 import { getChannelByEventName, getChannelTypeAsString } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleChannelDelete(
   channel: DMChannel | GuildChannel,
@@ -50,7 +51,11 @@ export default async function handleChannelDelete(
     )
     .setFooter({ text: `Kanal-ID: ${channel.id}` })
     .setTimestamp();
-  const deleter = await fetchDeleter(channel);
+  const deleter = (await fetchAuditLogEntry(
+    channel.guild,
+    AuditLogEvent.ChannelDelete,
+    channel.id,
+  ))?.executor ?? null;
   if (deleter) {
     embed.addFields({
       name: "Moderator",
@@ -62,21 +67,4 @@ export default async function handleChannelDelete(
   await logChannel.send({
     embeds: [embed],
   });
-}
-
-async function fetchDeleter(channel: GuildChannel) {
-  const fetchedLogs = await channel.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.ChannelDelete,
-  });
-  const channelDeleteLog = fetchedLogs.entries.first();
-  if (!channelDeleteLog) {
-    return null;
-  }
-  const { executor, target } = channelDeleteLog;
-  if (target.id == channel.id) {
-    return executor;
-  } else {
-    return null;
-  }
 }

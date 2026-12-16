@@ -1,5 +1,6 @@
 import { AuditLogEvent, EmbedBuilder, Events, GuildChannel } from "discord.js";
 import { getChannelByEventName, getChannelTypeAsString } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleChannelCreate(channel: GuildChannel) {
   const logChannel = await getChannelByEventName(
@@ -41,7 +42,11 @@ export default async function handleChannelCreate(channel: GuildChannel) {
     )
     .setFooter({ text: `Kanal-ID: ${channel.id}` })
     .setTimestamp();
-  const creator = await fetchCreator(channel);
+  const creator = (await fetchAuditLogEntry(
+    channel.guild,
+    AuditLogEvent.ChannelCreate,
+    channel.id,
+  ))?.executor ?? null;
   if (creator) {
     embed.addFields({
       name: "Moderator",
@@ -53,21 +58,4 @@ export default async function handleChannelCreate(channel: GuildChannel) {
   await logChannel.send({
     embeds: [embed],
   });
-}
-
-async function fetchCreator(channel: GuildChannel) {
-  const fetchedLogs = await channel.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.ChannelCreate,
-  });
-  const channelCreateLog = fetchedLogs.entries.first();
-  if (!channelCreateLog) {
-    return null;
-  }
-  const { executor, target } = channelCreateLog;
-  if (target.id == channel.id) {
-    return executor;
-  } else {
-    return null;
-  }
 }
