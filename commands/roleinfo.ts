@@ -11,36 +11,36 @@ import Database from "../database/sqlite.ts";
 const listTags = (tags: RoleTagData | APIRoleTags) => {
   const tagList = [];
   if ("availableForPurchase" in tags || "available_for_purchase" in tags) {
-    tagList.push("Available for Purchase");
+    tagList.push("Käuflich erwerbbar");
   } else {
-    tagList.push("Not available for Purchase");
+    tagList.push("Nicht käuflich erwerbbar");
   }
   if ("botId" in tags) {
-    tagList.push(`Belongs to <@${tags.botId}>`);
+    tagList.push(`Gehört zu <@${tags.botId}>`);
   }
   if ("bot_id" in tags) {
-    tagList.push(`Belongs to <@${tags.bot_id}>`);
+    tagList.push(`Gehört zu <@${tags.bot_id}>`);
   }
   if ("guildConnections" in tags || "guild_connections" in tags) {
-    tagList.push("A guild's linked role");
+    tagList.push("Verknüpfte Rolle des Servers");
   }
   if ("integrationId" in tags) {
-    tagList.push(`Belongs to Integration ID ${tags.integrationId}`);
+    tagList.push(`Gehört zur Integration mit der ID ${tags.integrationId}`);
   }
   if ("integration_id" in tags) {
-    tagList.push(`Belongs to Integration ID ${tags.integration_id}`);
+    tagList.push(`Gehört zur Integration mit der ID ${tags.integration_id}`);
   }
   if ("premiumSubscriberRole" in tags || "premium_subscriber" in tags) {
-    tagList.push("This role is a premium subscriber role for this server");
+    tagList.push("Booster-Rolle dieses Servers");
   }
   if ("subscriptionListingId" in tags) {
     tagList.push(
-      `This subscription SKU ID for this role is ${tags.subscriptionListingId}`,
+      `Abo-SKU-ID dieser Rolle: ${tags.subscriptionListingId}`,
     );
   }
   if ("subscription_listing_id" in tags) {
     tagList.push(
-      `This subscription SKU ID for this role is ${tags.subscription_listing_id}`,
+      `Abo-SKU-ID dieser Rolle: ${tags.subscription_listing_id}`,
     );
   }
   return tagList.length > 0 ? tagList.join("\n") : "N/A";
@@ -87,21 +87,27 @@ const exportObj = {
                 { name: "ID", value: role.id },
                 { name: "Name", value: role.name },
                 {
-                  name: "Color",
+                  name: "Farbe",
                   value: `#${
                     role.color.toString(16).toUpperCase().padStart(6, "0")
                   }`,
                 },
-                { name: "Hoisted", value: role.hoist.toString() },
+                {
+                  name: "Separat angezeigt",
+                  value: role.hoist ? "Ja" : "Nein",
+                },
                 {
                   name: "Icon",
                   value: role.icon
                     ? `https://cdn.discordapp.com/role-icons/${role.id}/${role.icon}.png`
                     : "N/A",
                 },
-                { name: "Managed", value: role.managed.toString() },
                 {
-                  name: "Permissions",
+                  name: "Von einer Anwendung verwaltet",
+                  value: role.managed ? "Ja" : "Nein",
+                },
+                {
+                  name: "Berechtigungen",
                   value: permissionsArray.length > 0
                     ? permissionsArray.join(", ")
                     : "Keine Berechtigungen",

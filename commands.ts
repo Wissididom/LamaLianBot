@@ -84,7 +84,7 @@ export async function handleApplicationCommands(interaction: Interaction) {
     }
     return await interaction.reply({
       content:
-        `You don't have permission for the command ${name} in this channel or server-wide!`,
+        `Du hast keine Berechtigung für den Befehl ${name} in diesem Kanal oder auf diesem Server!`,
     });
   }
   /*if (interaction.isAutocomplete()) {
