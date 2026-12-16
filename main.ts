@@ -33,6 +33,7 @@ import {
 } from "./logging.ts";
 import { handleLevelling } from "./levelling.ts";
 import { handleHoneypot } from "./honeypot.ts";
+import { rememberRemovedMember } from "./member-history.ts";
 
 const exitHandler = async (signal: string) => {
   console.log(`Received ${signal}`);
@@ -134,6 +135,8 @@ client.on(Events.GuildMemberAdd, async (member: GuildMember) => {
   // TODO: Maybe Welcome messages
   return await handleGuildMemberAdd(member);
 });
+
+client.on(Events.GuildMemberRemove, rememberRemovedMember);
 
 client.on(Events.GuildMemberRemove, handleGuildMemberRemove);
 
