@@ -5,18 +5,27 @@ import type { Guild, GuildMember, PartialGuildMember } from "discord.js";
 // cache on removal. Remember removals briefly so the ban log can still tell
 // whether the user was a member and since when.
 const REMEMBER_MS = 60_000;
-const recentlyRemoved = new Map<string, { joinedTimestamp: number | null }>();
+type RemovedMember = { joinedTimestamp: number | null; roleIds: string[] };
+const recentlyRemoved = new Map<string, RemovedMember>();
+
+function roleIdsOf(member: GuildMember | PartialGuildMember): string[] {
+  // The @everyone role has the guild's ID.
+  return [...member.roles.cache.keys()].filter((id) => id != member.guild.id);
+}
 
 export function rememberRemovedMember(
   member: GuildMember | PartialGuildMember,
 ) {
   const key = `${member.guild.id}:${member.id}`;
-  recentlyRemoved.set(key, { joinedTimestamp: member.joinedTimestamp });
+  recentlyRemoved.set(key, {
+    joinedTimestamp: member.joinedTimestamp,
+    roleIds: roleIdsOf(member),
+  });
   Deno.unrefTimer(setTimeout(() => recentlyRemoved.delete(key), REMEMBER_MS));
 }
 
 export type Membership =
-  | { wasMember: true; joinedTimestamp: number | null }
+  | ({ wasMember: true } & RemovedMember)
   | { wasMember: false };
 
 /**
@@ -31,7 +40,11 @@ export async function getMembershipAtBan(
   const lookup = (): Membership | null => {
     const member = guild.members.cache.get(userId);
     if (member) {
-      return { wasMember: true, joinedTimestamp: member.joinedTimestamp };
+      return {
+        wasMember: true,
+        joinedTimestamp: member.joinedTimestamp,
+        roleIds: roleIdsOf(member),
+      };
     }
     const removed = recentlyRemoved.get(`${guild.id}:${userId}`);
     return removed ? { wasMember: true, ...removed } : null;

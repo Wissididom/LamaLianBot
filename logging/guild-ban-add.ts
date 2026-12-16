@@ -63,6 +63,11 @@ export default async function handleGuildBanAdd(ban: GuildBan) {
                 ? `<t:${joinedTimestamp}:F> (<t:${joinedTimestamp}:R>)`
                 : "Unbekannt",
               inline: true,
+            }, {
+              name: "Rollen",
+              value: membership.roleIds.map((id) => `<@&${id}>`).join(", ") ||
+                "Keine",
+              inline: false,
             }]
             : []),
           {
