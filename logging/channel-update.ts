@@ -71,10 +71,13 @@ export default async function handleChannelUpdate(
     });
   }
   if (oldChannel.parent?.id != newChannel.parent?.id) {
+    const category = (channel: GuildChannel) =>
+      channel.parent
+        ? `\`${channel.parent.name}\` (${channel.parent.id})`
+        : "Keine";
     embed.addFields({
-      name: "Name",
-      value:
-        `\`${oldChannel.parent?.name}\` (${oldChannel.parent?.id}) -> \`${oldChannel.parent?.name}\` (${oldChannel.parent?.id})`,
+      name: "Kategorie",
+      value: `${category(oldChannel)} -> ${category(newChannel)}`,
       inline: false,
     });
   }
