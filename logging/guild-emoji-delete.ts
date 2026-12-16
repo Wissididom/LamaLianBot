@@ -75,8 +75,11 @@ export default async function handleGuildEmojiDelete(emoji: GuildEmoji) {
     embed.addFields({
       name: "Moderator",
       value:
-        `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\` - \`${deleter.id}\`)`,
+        `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\`)`,
       inline: false,
+    });
+    embed.setFooter({
+      text: `Emoji-ID: ${emoji.id}; Moderator-ID: ${deleter.id}`,
     });
   }
   await logChannel.send({
