@@ -1,0 +1,7 @@
+[
+  {
+    "twitchLogin": "lamalian",
+    "discordChannelId": "1234567890",
+    "message": "<@&1234567890> {name} ist jetzt live: **{title}** ({game})\n{url}"
+  }
+]
