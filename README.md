@@ -26,7 +26,7 @@ Bonbon-Erinnerung im Twitch-Chat.
 3. Slash-Commands bei Discord registrieren (einmalig und immer, wenn sich
    Commands ändern):
    ```sh
-   deno run --env -ERWN setupCommands.ts
+   deno task register
    ```
 4. Bot starten:
    ```sh
@@ -81,6 +81,18 @@ Nicht gesetzte Variablen deaktivieren in der Regel die jeweilige Funktion.
 Legt fest, in welche Kanäle die Server-Logs gehen. `loggingChannel` ist der
 Standardkanal. Jedes Event in `events` kann mit `channel` einen eigenen Kanal
 bekommen; `null` bedeutet Standardkanal.
+
+`ignoredChannels` und `ignoredRoles` (global oder pro Event) unterdrücken Logs
+zu bestimmten Kanälen bzw. Rollen:
+
+- Kanal-Events (erstellt, gelöscht, bearbeitet): der Kanal selbst
+- Nachrichten-Events: der Kanal der Nachricht (bei Threads auch der
+  übergeordnete Kanal)
+- Sprachkanal-Events: der alte und der neue Kanal
+- Rollen-Events: die Rolle selbst
+- Mitglied bearbeitet: die hinzugefügten bzw. entfernten Rollen
+
+Ist eine der betroffenen IDs gelistet, wird das Event nicht geloggt.
 
 ### `bonbon-reminder.json`
 

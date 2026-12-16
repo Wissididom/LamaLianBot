@@ -5,7 +5,11 @@ import {
   Events,
   GuildChannel,
 } from "discord.js";
-import { getChannelByEventName, getChannelTypeAsString } from "../logging.ts";
+import {
+  getChannelByEventName,
+  getChannelTypeAsString,
+  isIgnored,
+} from "../logging.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleChannelDelete(
@@ -16,6 +20,9 @@ export default async function handleChannelDelete(
     Events.ChannelDelete,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (await isIgnored(Events.ChannelDelete, { channelIds: [channel.id] })) {
+    return;
+  }
   if (channel instanceof DMChannel) return;
   const createdTimestamp = Math.floor(
     new Date(channel.createdTimestamp).getTime() / 1000,

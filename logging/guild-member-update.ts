@@ -6,7 +6,7 @@ import {
   GuildMember,
   PartialGuildMember,
 } from "discord.js";
-import { getChannelByEventName } from "../logging.ts";
+import { getChannelByEventName, isIgnored } from "../logging.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildMemberUpdate(
@@ -18,6 +18,17 @@ export default async function handleGuildMemberUpdate(
     Events.GuildMemberUpdate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (
+    await isIgnored(Events.GuildMemberUpdate, {
+      // Roles that were added or removed
+      roleIds: [
+        ...oldMember.roles.cache.keys(),
+        ...newMember.roles.cache.keys(),
+      ].filter((id) =>
+        oldMember.roles.cache.has(id) != newMember.roles.cache.has(id)
+      ),
+    })
+  ) return;
   const memberAvatarAttachment = new AttachmentBuilder(
     newMember.displayAvatarURL(),
     { name: "avatar.gif" },

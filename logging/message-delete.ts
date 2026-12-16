@@ -6,7 +6,7 @@ import {
   OmitPartialGroupDMChannel,
   PartialMessage,
 } from "discord.js";
-import { getChannelByEventName } from "../logging.ts";
+import { getChannelByEventName, isIgnored } from "../logging.ts";
 
 export default async function handleMessageDelete(
   message: OmitPartialGroupDMChannel<Message<boolean> | PartialMessage>,
@@ -16,6 +16,14 @@ export default async function handleMessageDelete(
     Events.MessageDelete,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (
+    await isIgnored(Events.MessageDelete, {
+      channelIds: [
+        message.channelId,
+        message.channel.isThread() ? message.channel.parentId : null,
+      ],
+    })
+  ) return;
   const timestamp = Math.floor(
     new Date(message.createdTimestamp).getTime() / 1000,
   );

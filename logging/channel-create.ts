@@ -1,5 +1,9 @@
 import { AuditLogEvent, EmbedBuilder, Events, GuildChannel } from "discord.js";
-import { getChannelByEventName, getChannelTypeAsString } from "../logging.ts";
+import {
+  getChannelByEventName,
+  getChannelTypeAsString,
+  isIgnored,
+} from "../logging.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleChannelCreate(channel: GuildChannel) {
@@ -8,6 +12,9 @@ export default async function handleChannelCreate(channel: GuildChannel) {
     Events.ChannelCreate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (await isIgnored(Events.ChannelCreate, { channelIds: [channel.id] })) {
+    return;
+  }
   const createdTimestamp = Math.floor(
     new Date(channel.createdTimestamp).getTime() / 1000,
   );
