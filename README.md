@@ -30,7 +30,7 @@ Bonbon-Erinnerung im Twitch-Chat.
    ```
 4. Bot starten:
    ```sh
-   deno run --env -ERWN main.ts   # mit --watch startet er bei Änderungen neu
+   deno task start   # oder: deno task dev (startet bei Änderungen neu)
    ```
 
 `--env` lädt die `.env` aus dem Arbeitsverzeichnis.
