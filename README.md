@@ -1,1 +1,115 @@
 # LamaLianBot
+
+Discord-Bot für den Server von [LamaLian](https://twitch.tv/lamalian):
+Moderation, Server-Logs, Geburtstage, Level-System, Erinnerungen und eine
+Bonbon-Erinnerung im Twitch-Chat.
+
+## Voraussetzungen
+
+- [Deno](https://deno.com/) 2.x
+- Ein Discord-Bot mit den privilegierten Intents **Server Members**,
+  **Presence** und **Message Content**
+
+## Einrichtung
+
+1. Abhängigkeiten installieren:
+   ```sh
+   deno install
+   ```
+2. Konfiguration anlegen:
+   ```sh
+   cp example.env .env
+   cp log-config.example.ts log-config.ts
+   cp bonbon-reminder.example.json bonbon-reminder.json   # nur für die Bonbon-Erinnerung
+   ```
+   Danach die Werte in den drei Dateien anpassen (siehe unten).
+3. Slash-Commands bei Discord registrieren (einmalig und immer, wenn sich
+   Commands ändern):
+   ```sh
+   deno run --env -ERWN setupCommands.ts
+   ```
+4. Bot starten:
+   ```sh
+   deno run --env -ERWN main.ts   # mit --watch startet er bei Änderungen neu
+   ```
+
+`--env` lädt die `.env` aus dem Arbeitsverzeichnis.
+
+Optional: `./setup-hooks.sh` installiert einen Pre-Commit-Hook von
+[dotenvx](https://dotenvx.com/), der verhindert, dass eine unverschlüsselte
+`.env` committet wird.
+
+### Fertige Binaries
+
+Bei jedem Push auf `main` baut die CI Binaries für Linux und Windows und
+veröffentlicht sie im Release
+[`nightly-build`](https://github.com/Wissididom/LamaLianBot/releases/tag/nightly-build).
+`log-config.ts` und `bonbon-reminder.json` müssen im Arbeitsverzeichnis liegen,
+aus dem das Binary gestartet wird.
+
+Das Binary liest **keine** `.env`-Datei. Die Variablen müssen in der Umgebung
+gesetzt sein, z. B. über `EnvironmentFile=` in einer systemd-Unit. Die Datenbank
+wird unter `./database/sqlite.db` angelegt.
+
+## Konfiguration
+
+### `.env`
+
+| Variable                                    | Beschreibung                                                                                                                        |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `DISCORD_TOKEN`                             | Token des Discord-Bots                                                                                                              |
+| `BOT_OWNER_USER_ID`                         | Discord-ID des Bot-Besitzers (für `/set-avatar`, `/set-banner`, `/set-username` u. a.)                                              |
+| `GUILD`                                     | ID des Servers, auf dem der Bot läuft                                                                                               |
+| `TIMEZONE`                                  | Zeitzone für alle geplanten Aufgaben und Geburtstage, z. B. `Europe/Berlin` (früher `BIRTHDAY_TIMEZONE`, wird weiterhin akzeptiert) |
+| `BIRTHDAY_WISHING_CHANNEL`                  | Kanal für Geburtstagsnachrichten                                                                                                    |
+| `BIRTHDAY_WISHING_HOUR`                     | Stunde (0–23), zu der gratuliert wird                                                                                               |
+| `BIRTHDAY_WISHING_MESSAGE`                  | Nachricht ohne Alter; `<mention>` wird ersetzt                                                                                      |
+| `BIRTHDAY_WISHING_MESSAGE_WITH_AGE`         | Nachricht mit Alter; `<mention>` und `<age>` werden ersetzt                                                                         |
+| `BIRTHDAY_ROLE_ID`                          | Rolle, die Geburtstagskinder für den Tag bekommen                                                                                   |
+| `EXTENDED_VOICE_LOGS`                       | `true` loggt auch Stumm/Taub/Bildschirmübertragung in Sprachkanälen                                                                 |
+| `USE_LEVELLING`                             | `true` aktiviert das Level-System                                                                                                   |
+| `LEVELUP_MESSAGE`                           | Level-Up-Nachricht; `{player}` und `{level}` werden ersetzt                                                                         |
+| `LEVELUP_CHANNEL`                           | Kanal-ID, `DM` oder leer (= Kanal der Nachricht)                                                                                    |
+| `HONEYPOT_CHANNEL`                          | Kanal, in dem jede Nachricht eines Nicht-Admins zu einem Softban führt (gegen gehackte Accounts)                                    |
+| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | Twitch-App für die Bonbon-Erinnerung                                                                                                |
+| `BONBON_REMINDER_HOURS`                     | Stunden, zu denen erinnert wird, z. B. `9,21`                                                                                       |
+
+Nicht gesetzte Variablen deaktivieren in der Regel die jeweilige Funktion.
+Ausnahme: `BIRTHDAY_WISHING_HOUR` und `BONBON_REMINDER_HOURS` müssen gesetzt
+sein, sonst werden die Hintergrundaufgaben beim Start nicht eingeplant.
+
+### `log-config.ts`
+
+Legt fest, in welche Kanäle die Server-Logs gehen. `loggingChannel` ist der
+Standardkanal. Jedes Event in `events` kann mit `channel` einen eigenen Kanal
+bekommen; `null` bedeutet Standardkanal.
+
+### `bonbon-reminder.json`
+
+Liste von Erinnerungen für den Twitch-Chat. Pro Eintrag: die Twitch-IDs der
+Kanäle (`channelIds`), der Account, der die Nachricht sendet (`senderId`), der
+Text (`textMessage`) und ob sie als Ankündigung gesendet wird
+(`useAnnouncements`).
+
+Streamer- und Chatter-Account müssen die App einmal autorisieren. Die Links
+dafür gibt `/bonbon-reminder-auth` aus. Mit
+
+```sh
+deno run --env -ERN get-authorized-user-scopes.ts
+```
+
+lässt sich prüfen, welche Accounts welche Berechtigungen erteilt haben.
+
+## Entwicklung
+
+```sh
+deno fmt     # Formatierung
+deno lint    # Linting
+deno check main.ts setupCommands.ts
+```
+
+Die CI prüft Formatierung und Linting bei jedem Pull Request.
+
+Neue Commands kommen nach `commands/` und werden in `commands.ts` im Array
+`commands` eingetragen. Hintergrundaufgaben kommen nach `background-worker/` und
+werden in `background-worker/background-worker.ts` eingetragen.
