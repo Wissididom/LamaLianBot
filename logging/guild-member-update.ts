@@ -41,7 +41,7 @@ export default async function handleGuildMemberUpdate(
     embed
       .setTitle("Server-Avatar geändert")
       .setDescription(
-        `Der Server-Avatar von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\` - ${newMember.id}) hat sich geändert`,
+        `Der Server-Avatar von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\`) hat sich geändert`,
       )
       .setFooter({ text: `Nutzer-ID: ${newMember.id}` });
     embed.addFields({
@@ -56,14 +56,14 @@ export default async function handleGuildMemberUpdate(
     embed
       .setTitle("⛔️ Rollen entfernt")
       .setDescription(
-        `Die Rollen von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\` - ${newMember.id}) haben sich geändert`,
+        `Die Rollen von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\`) haben sich geändert`,
       )
       .setFooter({ text: `Nutzer-ID: ${newMember.id}` });
     oldMember.roles.cache.forEach((role) => {
       if (!newMember.roles.cache.has(role.id)) {
         embed.addFields({
           name: "Rolle entfernt",
-          value: `<@&${role.id}> (\`${role.name}\` - \`${role.id}\`)`,
+          value: `<@&${role.id}> (\`${role.name}\`)`,
           inline: true,
         });
       }
@@ -77,7 +77,7 @@ export default async function handleGuildMemberUpdate(
       embed.addFields({
         name: "Moderator",
         value:
-          `<@${roler.id}> (\`${roler.displayName}\` - \`${roler.username}\` - ${roler.id})`,
+          `<@${roler.id}> (\`${roler.displayName}\` - \`${roler.username}\`)`,
         inline: true,
       });
       embed.setFooter({
@@ -89,14 +89,14 @@ export default async function handleGuildMemberUpdate(
     embed
       .setTitle("✅ Rollen hinzugefügt")
       .setDescription(
-        `Die Rollen von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\` - ${newMember.id}) haben sich geändert`,
+        `Die Rollen von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\`) haben sich geändert`,
       )
       .setFooter({ text: `Nutzer-ID: ${newMember.id}` });
     newMember.roles.cache.forEach((role) => {
       if (!oldMember.roles.cache.has(role.id)) {
         embed.addFields({
           name: "Rolle hinzugefügt",
-          value: `<@&${role.id}> (\`${role.name}\` - \`${role.id}\`)`,
+          value: `<@&${role.id}> (\`${role.name}\`)`,
           inline: true,
         });
       }
@@ -110,7 +110,7 @@ export default async function handleGuildMemberUpdate(
       embed.addFields({
         name: "Moderator",
         value:
-          `<@${roler.id}> (\`${roler.displayName}\` - \`${roler.username}\` - ${roler.id})`,
+          `<@${roler.id}> (\`${roler.displayName}\` - \`${roler.username}\`)`,
         inline: true,
       });
       embed.setFooter({
@@ -127,7 +127,7 @@ export default async function handleGuildMemberUpdate(
     embed
       .setTitle("Nickname geändert")
       .setDescription(
-        `Der Nickname von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\` - ${newMember.id}) hat sich geändert`,
+        `Der Nickname von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\`) hat sich geändert`,
       )
       .setFields({
         name: "Nickname",
@@ -140,7 +140,7 @@ export default async function handleGuildMemberUpdate(
     embed
       .setTitle("Nickname entfernt")
       .setDescription(
-        `Der Nickname von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\` - ${newMember.id}) wurde entfernt`,
+        `Der Nickname von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\`) wurde entfernt`,
       )
       .setFooter({ text: `Nutzer-ID: ${newMember.id}` });
     shouldPost = true;
@@ -148,7 +148,7 @@ export default async function handleGuildMemberUpdate(
     embed
       .setTitle("Nickname hinzugefügt")
       .setDescription(
-        `Der Nickname von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\` - ${newMember.id}) wurde hinzugefügt`,
+        `Der Nickname von <@${newMember.id}> (\`${newMember.displayName}\` - \`${newMember.user?.username}\`) wurde hinzugefügt`,
       )
       .setFields({
         name: "Nickname",
@@ -190,7 +190,7 @@ function addTimeout(member: GuildMember, embed: EmbedBuilder) {
   return embed
     .setTitle("In Timeout versetzt")
     .setDescription(
-      `<@${member.id}> (\`${member.displayName}\` - \`${member.user?.username}\` - ${member.id}) wurde in Timeout versetzt`,
+      `<@${member.id}> (\`${member.displayName}\` - \`${member.user?.username}\`) wurde in Timeout versetzt`,
     )
     .setFields({
       name: "Ende",
@@ -204,7 +204,7 @@ function removeTimeout(member: GuildMember, embed: EmbedBuilder) {
   return embed
     .setTitle("Timeout aufgehoben")
     .setDescription(
-      `<@${member.id}>'s (\`${member.displayName}\` - \`${member.user?.username}\` - ${member.id}) Timeout wurde aufgehoben`,
+      `<@${member.id}>'s (\`${member.displayName}\` - \`${member.user?.username}\`) Timeout wurde aufgehoben`,
     )
     .setFooter({ text: `Nutzer-ID: ${member.id}` });
 }

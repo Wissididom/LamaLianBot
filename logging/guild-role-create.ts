@@ -55,7 +55,7 @@ export default async function handleGuildRoleCreate(role: Role) {
         inline: false,
       },
     )
-    .setFooter({ text: `Role-ID: ${role.id}` })
+    .setFooter({ text: `Rollen-ID: ${role.id}` })
     .setTimestamp();
   const creator =
     (await fetchAuditLogEntry(role.guild, AuditLogEvent.RoleCreate, role.id))
@@ -64,8 +64,11 @@ export default async function handleGuildRoleCreate(role: Role) {
     embed.addFields({
       name: "Moderator",
       value:
-        `<@${creator.id}> (\`${creator.displayName}\` - \`${creator.username}\` - \`${creator.id}\`)`,
+        `<@${creator.id}> (\`${creator.displayName}\` - \`${creator.username}\`)`,
       inline: false,
+    });
+    embed.setFooter({
+      text: `Rollen-ID: ${role.id}; Moderator-ID: ${creator.id}`,
     });
   }
   await logChannel.send({

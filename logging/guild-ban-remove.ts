@@ -35,7 +35,7 @@ export default async function handleGuildBanRemove(ban: GuildBan) {
       new EmbedBuilder()
         .setTitle("Mitglied entbannt")
         .setDescription(
-          `**<@${ban.user.id}> (\`${ban.user.displayName}\` - \`${ban.user.username}\` - ${ban.user.id})**`,
+          `**<@${ban.user.id}> (\`${ban.user.displayName}\` - \`${ban.user.username}\`)**`,
         )
         .setThumbnail("attachment://avatar.gif")
         .setFields(
@@ -52,7 +52,7 @@ export default async function handleGuildBanRemove(ban: GuildBan) {
           {
             name: "Moderator",
             value: unbanner
-              ? `<@${unbanner.id}> (\`${unbanner.displayName}\` - \`${unbanner.username}\` - ${unbanner.id})`
+              ? `<@${unbanner.id}> (\`${unbanner.displayName}\` - \`${unbanner.username}\`)`
               : "N/A",
             inline: true,
           },

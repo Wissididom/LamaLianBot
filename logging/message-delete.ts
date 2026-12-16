@@ -38,9 +38,9 @@ export default async function handleMessageDelete(
       ? await message.client.users.fetch(stored.authorId).catch(() => null)
       : null);
   const author = message.member
-    ? `<@${message.member.id}> (\`${message.member.displayName}\` - \`${message.member.user.username}\` - ${message.member.id})`
+    ? `<@${message.member.id}> (\`${message.member.displayName}\` - \`${message.member.user.username}\`)`
     : authorUser
-    ? `<@${authorUser.id}> (\`${authorUser.displayName}\` - \`${authorUser.username}\` - ${authorUser.id})`
+    ? `<@${authorUser.id}> (\`${authorUser.displayName}\` - \`${authorUser.username}\`)`
     : "N/A";
   let memberAvatarAttachment = null;
   if (message.member) {

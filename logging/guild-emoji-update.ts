@@ -81,8 +81,11 @@ export default async function handleGuildEmojiUpdate(
     embed.addFields({
       name: "Moderator",
       value:
-        `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\` - \`${updater.id}\`)`,
+        `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\`)`,
       inline: false,
+    });
+    embed.setFooter({
+      text: `Emoji-ID: ${newEmoji.id}; Moderator-ID: ${updater.id}`,
     });
   }
   await logChannel.send({

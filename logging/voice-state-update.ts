@@ -26,14 +26,14 @@ export default async function handleVoiceStateUpdate(
     embed
       .setTitle("Sprachkanal beigetreten")
       .setDescription(
-        `**<@${newState.member?.id}> (\`${newState.member?.displayName}\` - \`${newState.member?.user.username}\` - ${newState.member?.id})\n<#${newState.channel.id}> (\`${newState.channel.name}\` - ${newState.channel.id}) beigetreten**`,
+        `**<@${newState.member?.id}> (\`${newState.member?.displayName}\` - \`${newState.member?.user.username}\`)\n<#${newState.channel.id}> (\`${newState.channel.name}\`) beigetreten**`,
       )
       .setFooter({ text: `Nutzer-ID: ${newState.member?.id}` });
   } else if (oldState.channel != null && newState.channel == null) {
     embed
       .setTitle("Sprachkanal verlassen")
       .setDescription(
-        `**<@${newState.member?.id}> (\`${newState.member?.displayName}\` - \`${newState.member?.user.username}\` - ${newState.member?.id})\n<#${oldState.channel.id}> (\`${oldState.channel.name}\` - ${oldState.channel.id}) verlassen**`,
+        `**<@${newState.member?.id}> (\`${newState.member?.displayName}\` - \`${newState.member?.user.username}\`)\n<#${oldState.channel.id}> (\`${oldState.channel.name}\`) verlassen**`,
       )
       .setFooter({ text: `Nutzer-ID: ${newState.member?.id}` });
   } else if (
@@ -44,19 +44,17 @@ export default async function handleVoiceStateUpdate(
     embed
       .setTitle("Sprachkanal gewechselt")
       .setDescription(
-        `**<@${newState.member?.id}> (\`${newState.member?.displayName}\` - \`${newState.member?.user.username}\` - ${newState.member?.id})**`,
+        `**<@${newState.member?.id}> (\`${newState.member?.displayName}\` - \`${newState.member?.user.username}\`)**`,
       )
       .setFields(
         {
           name: "Von",
-          value:
-            `<#${oldState.channel.id}> (\`${oldState.channel.name}\` - ${oldState.channel.id})`,
+          value: `<#${oldState.channel.id}> (\`${oldState.channel.name}\`)`,
           inline: true,
         },
         {
           name: "Zu",
-          value:
-            `<#${newState.channel.id}> (\`${newState.channel.name}\` - ${newState.channel.id})`,
+          value: `<#${newState.channel.id}> (\`${newState.channel.name}\`)`,
           inline: true,
         },
       )
@@ -64,7 +62,7 @@ export default async function handleVoiceStateUpdate(
   } else {
     if (Deno.env.get("EXTENDED_VOICE_LOGS") == "true") {
       embed.setTitle(
-        `Sprachkanaleinstellungen für <@${newState.member?.id}> (\`${newState.member?.displayName}\` - \`${newState.member?.user.username}\` - ${newState.member?.id}) geändert`,
+        `Sprachkanaleinstellungen für <@${newState.member?.id}> (\`${newState.member?.displayName}\` - \`${newState.member?.user.username}\`) geändert`,
       );
       if (oldState.deaf != newState.deaf) {
         // I don't care if it is a selfDeaf or a serverDeaf here

@@ -67,8 +67,11 @@ export default async function handleChannelDelete(
     embed.addFields({
       name: "Moderator",
       value:
-        `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\` - \`${deleter.id}\`)`,
+        `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\`)`,
       inline: false,
+    });
+    embed.setFooter({
+      text: `Kanal-ID: ${channel.id}; Moderator-ID: ${deleter.id}`,
     });
   }
   await logChannel.send({
