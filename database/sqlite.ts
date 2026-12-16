@@ -29,10 +29,12 @@ export type Reminder = {
   topic: string;
 };
 
-// Reminder date/time columns combined into a unix timestamp (local time).
+// Reminders are stored as local wall-clock time. Both sides are compared as
+// local wall-clock seconds; strftime returns text, so cast to compare
+// numerically.
 const REMINDER_TIMESTAMP =
-  "strftime('%s', printf('%04d-%02d-%02d %02d:%02d:%02d', year, month, day, hour, minute, second), 'localtime')";
-const NOW_TIMESTAMP = "strftime('%s', 'now', 'localtime')";
+  "CAST(strftime('%s', printf('%04d-%02d-%02d %02d:%02d:%02d', year, month, day, hour, minute, second)) AS INTEGER)";
+const NOW_TIMESTAMP = "CAST(strftime('%s', 'now', 'localtime') AS INTEGER)";
 
 // node:sqlite is synchronous, so none of these methods need to return
 // promises. Existing `await db.x()` calls keep working unchanged.
@@ -109,9 +111,10 @@ export default class Database {
     ).run(userId, lastMessageTimestamp, xp, lvl, nextLvlXp);
   }
 
-  getUpcomingReminder(): Reminder[] {
+  /** Reminders whose time has come (or passed), oldest first. */
+  getDueReminders(): Reminder[] {
     return this.conn.prepare(
-      `SELECT * FROM reminder WHERE ${REMINDER_TIMESTAMP} >= ${NOW_TIMESTAMP} ORDER BY year, month, day, hour, minute, second;`,
+      `SELECT * FROM reminder WHERE ${REMINDER_TIMESTAMP} <= ${NOW_TIMESTAMP} ORDER BY year, month, day, hour, minute, second;`,
     ).all() as Reminder[];
   }
 
@@ -132,12 +135,6 @@ export default class Database {
 
   deleteReminder(id: number) {
     this.conn.prepare("DELETE FROM reminder WHERE id = ?;").run(id);
-  }
-
-  deleteOldReminders() {
-    this.conn.prepare(
-      `DELETE FROM reminder WHERE ${REMINDER_TIMESTAMP} < ${NOW_TIMESTAMP};`,
-    ).run();
   }
 
   close() {
