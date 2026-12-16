@@ -1,14 +1,8 @@
 import { ChannelType, Client, TextChannel } from "discord.js";
 import { fileExists } from "./utils.ts";
 
-export { default as handleApplicationCommandPermissionsUpdate } from "./logging/application-command-permissions-update.ts";
-export { default as handleAutoModerationActionExecution } from "./logging/auto-moderation-action-execution.ts";
-export { default as handleAutoModerationRuleCreate } from "./logging/auto-moderation-rule-create.ts";
-export { default as handleAutoModerationRuleDelete } from "./logging/auto-moderation-rule-delete.ts";
-export { default as handleAutoModerationRuleUpdate } from "./logging/auto-moderation-rule-update.ts";
 export { default as handleChannelCreate } from "./logging/channel-create.ts";
 export { default as handleChannelDelete } from "./logging/channel-delete.ts";
-export { default as handleChannelPinsUpdate } from "./logging/channel-pins-update.ts";
 export { default as handleChannelUpdate } from "./logging/channel-update.ts";
 export { default as handleGuildEmojiCreate } from "./logging/guild-emoji-create.ts";
 export { default as handleGuildEmojiDelete } from "./logging/guild-emoji-delete.ts";
@@ -18,24 +12,13 @@ export { default as handleGuildBanRemove } from "./logging/guild-ban-remove.ts";
 export { default as handleGuildMemberAdd } from "./logging/guild-member-add.ts";
 export { default as handleGuildMemberRemove } from "./logging/guild-member-remove.ts";
 export { default as handleGuildMemberUpdate } from "./logging/guild-member-update.ts";
-export { default as handleGuildUpdate } from "./logging/guild-update.ts";
-export { default as handleInviteCreate } from "./logging/invite-create.ts";
-export { default as handleInviteDelete } from "./logging/invite-delete.ts";
 export { default as handleMessageDelete } from "./logging/message-delete.ts";
-export { default as handleMessageBulkDelete } from "./logging/message-bulk-delete.ts";
 export { default as handleMessageUpdate } from "./logging/message-update.ts";
 export { default as handleGuildRoleCreate } from "./logging/guild-role-create.ts";
 export { default as handleGuildRoleDelete } from "./logging/guild-role-delete.ts";
 export { default as handleGuildRoleUpdate } from "./logging/guild-role-update.ts";
-export { default as handleStageInstanceCreate } from "./logging/stage-instance-create.ts";
-export { default as handleStageInstanceDelete } from "./logging/stage-instance-delete.ts";
-export { default as handleStageInstanceUpdate } from "./logging/stage-instance-update.ts";
-export { default as handleGuildStickerCreate } from "./logging/guild-sticker-create.ts";
-export { default as handleGuildStickerDelete } from "./logging/guild-sticker-delete.ts";
-export { default as handleGuildStickerUpdate } from "./logging/guild-sticker-update.ts";
 export { default as handleUserUpdate } from "./logging/user-update.ts";
 export { default as handleVoiceStateUpdate } from "./logging/voice-state-update.ts";
-export { default as handleWebhooksUpdate } from "./logging/webhooks-update.ts";
 
 const logChannels: { [key: string]: TextChannel } = {};
 
