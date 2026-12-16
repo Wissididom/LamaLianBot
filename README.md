@@ -101,8 +101,12 @@ Liste von Live-Benachrichtigungen: Geht einer der Twitch-Kanäle live, postet de
 Bot in den angegebenen Discord-Kanal. Pro Eintrag: der Twitch-Loginname
 (`twitchLogin`), die Discord-Kanal-ID (`discordChannelId`) und der Text
 (`message`) mit den Platzhaltern `{name}`, `{title}`, `{game}` und `{url}`.
-Rollen- und `@everyone`-Erwähnungen im Text pingen. Mehrere Einträge, auch für
-denselben Twitch-Kanal, sind möglich.
+Rollen- und `@everyone`-Erwähnungen im Text pingen.
+
+Optional kündigt `offlineMessage` das Ende des Streams an (zusätzlicher
+Platzhalter `{duration}`, z. B. „2 Std. 5 Min.“). Ein Stream gilt als beendet,
+wenn er bei zwei Abfragen hintereinander fehlt, also nach etwa einer Minute.
+Mehrere Einträge, auch für denselben Twitch-Kanal, sind möglich.
 
 Der Bot fragt alle 30 Sekunden bei Twitch nach und braucht dafür nur
 `TWITCH_CLIENT_ID` und `TWITCH_CLIENT_SECRET`. Nach einem Neustart werden

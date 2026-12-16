@@ -2,6 +2,7 @@
   {
     "twitchLogin": "lamalian",
     "discordChannelId": "1234567890",
-    "message": "<@&1234567890> {name} ist jetzt live: **{title}** ({game})\n{url}"
+    "message": "<@&1234567890> {name} ist jetzt live: **{title}** ({game})\n{url}",
+    "offlineMessage": "{name} war {duration} live. Danke fürs Zuschauen!"
   }
 ]

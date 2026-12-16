@@ -1,14 +1,49 @@
 import { Client, EmbedBuilder } from "discord.js";
 import Database from "../database/sqlite.ts";
-import { getCachedAppToken, getLiveStreams } from "../twitch.ts";
+import { getCachedAppToken, getLiveStreams, TwitchStream } from "../twitch.ts";
 import {
   formatNotification,
   LiveTracker,
   loadTwitchNotifiers,
   streamUrl,
+  TwitchNotifier,
 } from "../twitch-notifications.ts";
 
 const tracker = new LiveTracker();
+
+function notifiersFor(notifiers: TwitchNotifier[], stream: TwitchStream) {
+  return notifiers.filter((notifier) =>
+    notifier.twitchLogin.toLowerCase() == stream.user_login
+  );
+}
+
+async function send(
+  client: Client,
+  channelId: string,
+  stream: TwitchStream,
+  message: { content: string; embeds?: EmbedBuilder[] },
+) {
+  try {
+    const channel = await client.channels.fetch(channelId);
+    if (!channel?.isSendable()) {
+      console.error(
+        `Twitch notification channel ${channelId} is not a text channel`,
+      );
+      return;
+    }
+    await channel.send({
+      ...message,
+      // The messages are written by the bot's operator and are meant to ping
+      // the roles they mention.
+      allowedMentions: { parse: ["roles", "everyone"] },
+    });
+  } catch (err) {
+    console.error(
+      `Failed to send Twitch notification for ${stream.user_login} to ${channelId}:`,
+      err,
+    );
+  }
+}
 
 const exportObj = {
   name: "twitch-live",
@@ -25,7 +60,8 @@ const exportObj = {
     ];
     const token = await getCachedAppToken(clientId, clientSecret);
     const live = await getLiveStreams(token, clientId, logins);
-    for (const stream of tracker.update(live)) {
+    const { wentLive, wentOffline } = tracker.update(live);
+    for (const stream of wentLive) {
       const embed = new EmbedBuilder()
         .setTitle(stream.title || stream.user_name)
         .setURL(streamUrl(stream))
@@ -38,31 +74,19 @@ const exportObj = {
           }?t=${Date.now()}`,
         )
         .setTimestamp(new Date(stream.started_at));
-      for (const notifier of notifiers) {
-        if (notifier.twitchLogin.toLowerCase() != stream.user_login) continue;
-        try {
-          const channel = await client.channels.fetch(
-            notifier.discordChannelId,
-          );
-          if (!channel?.isSendable()) {
-            console.error(
-              `Twitch notification channel ${notifier.discordChannelId} is not a text channel`,
-            );
-            continue;
-          }
-          await channel.send({
-            content: formatNotification(notifier.message, stream),
-            embeds: [embed],
-            // The message is written by the bot's operator and is meant to
-            // ping the roles it mentions.
-            allowedMentions: { parse: ["roles", "everyone"] },
-          });
-        } catch (err) {
-          console.error(
-            `Failed to send Twitch notification for ${stream.user_login} to ${notifier.discordChannelId}:`,
-            err,
-          );
-        }
+      for (const notifier of notifiersFor(notifiers, stream)) {
+        await send(client, notifier.discordChannelId, stream, {
+          content: formatNotification(notifier.message, stream),
+          embeds: [embed],
+        });
+      }
+    }
+    for (const stream of wentOffline) {
+      for (const notifier of notifiersFor(notifiers, stream)) {
+        if (!notifier.offlineMessage) continue;
+        await send(client, notifier.discordChannelId, stream, {
+          content: formatNotification(notifier.offlineMessage, stream),
+        });
       }
     }
   },
