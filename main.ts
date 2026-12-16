@@ -42,6 +42,12 @@ const exitHandler = async (signal: string) => {
 
 Deno.addSignalListener("SIGINT", () => exitHandler("SIGINT"));
 Deno.addSignalListener("SIGTERM", () => exitHandler("SIGTERM"));
+addEventListener("unhandledrejection", (event) => {
+  // Keep the bot running if an async event handler fails (e.g. missing
+  // audit-log permission or a deleted log channel).
+  event.preventDefault();
+  console.error("Unhandled Rejection:", event.reason);
+});
 addEventListener("error", async (event) => {
   console.error("Uncaught Exception:", event.error);
   await getDatabase().close();
