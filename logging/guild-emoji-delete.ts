@@ -6,6 +6,7 @@ import {
   GuildEmoji,
 } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildEmojiDelete(emoji: GuildEmoji) {
   const logChannel = await getChannelByEventName(
@@ -67,7 +68,9 @@ export default async function handleGuildEmojiDelete(emoji: GuildEmoji) {
     .setThumbnail("attachment://emoji.gif")
     .setFooter({ text: `Emoji-ID: ${emoji.id}` })
     .setTimestamp();
-  const deleter = await fetchDeleter(emoji);
+  const deleter =
+    (await fetchAuditLogEntry(emoji.guild, AuditLogEvent.EmojiDelete, emoji.id))
+      ?.executor ?? null;
   if (deleter) {
     embed.addFields({
       name: "Moderator",
@@ -80,21 +83,4 @@ export default async function handleGuildEmojiDelete(emoji: GuildEmoji) {
     embeds: [embed],
     files: [emojiAttachment],
   });
-}
-
-async function fetchDeleter(emoji: GuildEmoji) {
-  const fetchedLogs = await emoji.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.EmojiDelete,
-  });
-  const emojiLog = fetchedLogs.entries.first();
-  if (!emojiLog) {
-    return null;
-  }
-  const { executor, target } = emojiLog;
-  if (target?.id == emoji.id) {
-    return executor;
-  } else {
-    return null;
-  }
 }

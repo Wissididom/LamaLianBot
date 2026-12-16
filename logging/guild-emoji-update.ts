@@ -6,6 +6,7 @@ import {
   GuildEmoji,
 } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildEmojiUpdate(
   oldEmoji: GuildEmoji,
@@ -71,7 +72,11 @@ export default async function handleGuildEmojiUpdate(
       inline: true,
     });
   }
-  const updater = await fetchUpdater(newEmoji);
+  const updater = (await fetchAuditLogEntry(
+    newEmoji.guild,
+    AuditLogEvent.EmojiUpdate,
+    newEmoji.id,
+  ))?.executor ?? null;
   if (updater) {
     embed.addFields({
       name: "Moderator",
@@ -84,21 +89,4 @@ export default async function handleGuildEmojiUpdate(
     embeds: [embed],
     files: [emojiAttachment],
   });
-}
-
-async function fetchUpdater(emoji: GuildEmoji) {
-  const fetchedLogs = await emoji.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.EmojiUpdate,
-  });
-  const emojiLog = fetchedLogs.entries.first();
-  if (!emojiLog) {
-    return null;
-  }
-  const { executor, target } = emojiLog;
-  if (target?.id == emoji.id) {
-    return executor;
-  } else {
-    return null;
-  }
 }

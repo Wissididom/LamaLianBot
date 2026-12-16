@@ -7,6 +7,7 @@ import {
   PartialGuildMember,
 } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildMemberUpdate(
   oldMember: GuildMember | PartialGuildMember,
@@ -56,7 +57,11 @@ export default async function handleGuildMemberUpdate(
         });
       }
     });
-    const roler = await fetchRoler(newMember);
+    const roler = (await fetchAuditLogEntry(
+      newMember.guild,
+      AuditLogEvent.MemberRoleUpdate,
+      newMember.id,
+    ))?.executor ?? null;
     if (roler) {
       embed.addFields({
         name: "Moderator",
@@ -85,7 +90,11 @@ export default async function handleGuildMemberUpdate(
         });
       }
     });
-    const roler = await fetchRoler(newMember);
+    const roler = (await fetchAuditLogEntry(
+      newMember.guild,
+      AuditLogEvent.MemberRoleUpdate,
+      newMember.id,
+    ))?.executor ?? null;
     if (roler) {
       embed.addFields({
         name: "Moderator",
@@ -187,21 +196,4 @@ function removeTimeout(member: GuildMember, embed: EmbedBuilder) {
       `<@${member.id}>'s (\`${member.displayName}\` - \`${member.user?.username}\` - ${member.id}) Timeout wurde aufgehoben`,
     )
     .setFooter({ text: `Nutzer-ID: ${member.id}` });
-}
-
-async function fetchRoler(member: GuildMember) {
-  const fetchedLogs = await member.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.MemberRoleUpdate,
-  });
-  const memberRoleLog = fetchedLogs.entries.first();
-  if (!memberRoleLog) {
-    return null;
-  }
-  const { executor, target } = memberRoleLog;
-  if (target?.id == member.id) {
-    return executor;
-  } else {
-    return null;
-  }
 }

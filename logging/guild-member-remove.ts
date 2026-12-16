@@ -7,6 +7,7 @@ import {
   PartialGuildMember,
 } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
+import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildMemberRemove(
   member: GuildMember | PartialGuildMember,
@@ -87,21 +88,15 @@ export default async function handleGuildMemberRemove(
 }
 
 async function fetchKicker(member: GuildMember | PartialGuildMember) {
-  const fetchedLogs = await member.guild.fetchAuditLogs({
-    limit: 1,
-    type: AuditLogEvent.MemberKick,
-  });
-  const kickLog = fetchedLogs.entries.first();
-  if (!kickLog) {
-    return null; // left the guild, most likely of their own will
+  const kickLog = await fetchAuditLogEntry(
+    member.guild,
+    AuditLogEvent.MemberKick,
+    member.id,
+  );
+  // No matching kick, or the kick happened before the member (re)joined:
+  // they most likely left on their own.
+  if (!kickLog || !member.joinedAt || kickLog.createdAt < member.joinedAt) {
+    return null;
   }
-  const { executor, target } = kickLog;
-  if (!member.joinedAt || kickLog.createdAt < member.joinedAt) {
-    return null; // left the guild, most likely of their own will
-  }
-  if (target?.id == member.id) {
-    return executor; // left the guild, was kicked by the user, that is in the return value (executor)
-  } else {
-    return null; // left the guild, audit log fetch was inconclusive
-  }
+  return kickLog.executor;
 }
