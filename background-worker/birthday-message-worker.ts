@@ -1,5 +1,6 @@
-import { DateTime, Interval } from "luxon";
-import { fetchMember, getTimezone, isLeapYearFallbackToday } from "../utils.ts";
+import { DateTime } from "luxon";
+import { fetchMember, getTimezone } from "../utils.ts";
+import { ageInYear, isBirthdayOn } from "../birthday.ts";
 import { Client, GuildMember } from "discord.js";
 import Database from "../database/sqlite.ts";
 
@@ -82,6 +83,7 @@ const exportObj = {
     const guild = await client.guilds.fetch(guildId);
     const birthdays = await db.getBirthdays();
     for (const birthday of birthdays) {
+      if (!isBirthdayOn(birthday, currentDate)) continue;
       const member: GuildMember | null = await fetchMember(
         guild.members,
         birthday.userId,
@@ -90,25 +92,7 @@ const exportObj = {
         console.log(`User ${birthday.userId} couldn't be found on server`);
         continue;
       }
-      const birthDate = DateTime.fromObject(
-        {
-          day: birthday.day,
-          month: birthday.month,
-          year: birthday.year ?? currentDate.year,
-        },
-        { zone: timezone },
-      );
-      const isLeapDay = birthday.day === 29 && birthday.month === 2;
-      const isBirthdayToday = birthday.day === currentDate.day &&
-        birthday.month === currentDate.month;
-      const shouldWish = isBirthdayToday ||
-        (isLeapDay && isLeapYearFallbackToday(currentDate));
-      if (!shouldWish) continue;
-      const age = birthday.year != null
-        ? Math.floor(
-          Interval.fromDateTimes(birthDate, currentDate).length("years"),
-        )
-        : undefined;
+      const age = ageInYear(birthday, currentDate.year) ?? undefined;
       await trySendBirthdayMessage(client, birthday.userId, age);
     }
   },
