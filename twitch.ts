@@ -28,3 +28,54 @@ export async function getTwitchToken(clientId: string, clientSecret: string) {
     token_type: string;
   };
 }
+
+let cachedAppToken: { token: string; expiresAt: number } | undefined;
+
+/** Like getTwitchToken, but reuses the token until shortly before it expires. */
+export async function getCachedAppToken(
+  clientId: string,
+  clientSecret: string,
+): Promise<string> {
+  if (!cachedAppToken || Date.now() >= cachedAppToken.expiresAt) {
+    const token = await getTwitchToken(clientId, clientSecret);
+    cachedAppToken = {
+      token: token.access_token,
+      expiresAt: Date.now() + (token.expires_in - 60) * 1000,
+    };
+  }
+  return cachedAppToken.token;
+}
+
+export type TwitchStream = {
+  id: string;
+  user_id: string;
+  user_login: string;
+  user_name: string;
+  game_name: string;
+  title: string;
+  started_at: string;
+  thumbnail_url: string;
+};
+
+/** Live streams of the given logins (Get Streams, up to 100 logins). */
+export async function getLiveStreams(
+  accessToken: string,
+  clientId: string,
+  logins: string[],
+): Promise<TwitchStream[]> {
+  if (logins.length == 0) return [];
+  const params = new URLSearchParams([
+    ...logins.map((login) => ["user_login", login]),
+    ["first", "100"],
+  ]);
+  const res = await fetch(`https://api.twitch.tv/helix/streams?${params}`, {
+    headers: {
+      "Authorization": `Bearer ${accessToken}`,
+      "Client-ID": clientId,
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`failed to get streams: ${res.status} ${await res.text()}`);
+  }
+  return (await res.json() as { data: TwitchStream[] }).data;
+}

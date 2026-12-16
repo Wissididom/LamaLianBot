@@ -2,6 +2,7 @@ import BirthdayRoleWorker from "./birthday-role-worker.ts";
 import BirthdayMessageWorker from "./birthday-message-worker.ts";
 import BonbonReminderWorker from "./bonbon-reminder.ts";
 import RemindWorker from "./remind-worker.ts";
+import TwitchLiveWorker from "./twitch-live-worker.ts";
 import { schedule } from "node-cron";
 import { Client } from "discord.js";
 import Database from "../database/sqlite.ts";
@@ -12,6 +13,7 @@ const workers = [
   BirthdayMessageWorker,
   BonbonReminderWorker,
   RemindWorker,
+  TwitchLiveWorker,
 ];
 
 export function scheduleWorkers(client: Client, db: Database) {
