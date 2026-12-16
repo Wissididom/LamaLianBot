@@ -16,7 +16,7 @@ const listRoles = (roleManager: GuildMemberRoleManager) => {
     roleList += `<@&${role.id}> `;
   }
   roleList = roleList.trim();
-  return roleList == "" ? "No roles" : roleList;
+  return roleList == "" ? "Keine Rollen" : roleList;
 };
 
 const exportObj = {
@@ -51,17 +51,19 @@ const exportObj = {
               })
               .addFields(
                 {
-                  name: "User Info",
-                  value: `ID: ${user.id}\nName: ${user.tag}\nBot: ${user.bot}`,
+                  name: "User-Info",
+                  value: `ID: ${user.id}\nName: ${user.tag}\nBot: ${
+                    user.bot ? "Ja" : "Nein"
+                  }`,
                 },
                 {
-                  name: "Joined Discord",
+                  name: "Discord beigetreten",
                   value: `<t:${
                     Math.floor(user.createdTimestamp / 1000)
                   }:F> (<t:${Math.floor(user.createdTimestamp / 1000)}:R>)`,
                 },
                 {
-                  name: "Joined Server",
+                  name: "Server beigetreten",
                   value: member?.joinedTimestamp
                     ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:F> (<t:${
                       Math.floor(member.joinedTimestamp / 1000)
@@ -69,16 +71,13 @@ const exportObj = {
                     : `N/A`,
                 },
                 {
-                  name: "Roles",
+                  name: "Rollen",
                   value: member ? listRoles(member.roles) : `N/A`,
                 },
                 {
-                  name: "Is timed out",
+                  name: "Im Timeout",
                   value: member
-                    ? (
-                      !!member.communicationDisabledUntilTimestamp &&
-                      member.communicationDisabledUntilTimestamp >= Date.now()
-                    ).toString()
+                    ? (member.isCommunicationDisabled() ? "Ja" : "Nein")
                     : `N/A`,
                 },
               )

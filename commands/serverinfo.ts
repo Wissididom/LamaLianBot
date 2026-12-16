@@ -41,9 +41,9 @@ const exportObj = {
               })
               .setImage(guild.iconURL())
               .addFields(
-                { name: "Owner-ID", value: guild.ownerId },
+                { name: "Besitzer-ID", value: guild.ownerId },
                 {
-                  name: "Owner-Name",
+                  name: "Besitzer-Name",
                   value: guild.ownerId
                     ? (await guild.client.users.fetch(guild.ownerId))?.username
                     : "N/A",
@@ -51,46 +51,46 @@ const exportObj = {
                 { name: "Server-ID", value: guild.id },
                 { name: "Server-Name", value: guild.name },
                 {
-                  name: "Text Channels",
+                  name: "Textkanäle",
                   value: guild.channels.cache
                     .filter((c) => c.type === 0)
                     .size.toString(),
                   inline: true,
                 },
                 {
-                  name: "Voice Channels",
+                  name: "Sprachkanäle",
                   value: guild.channels.cache
                     .filter((c) => c.type === 2)
                     .size.toString(),
                   inline: true,
                 },
                 {
-                  name: "Category Channels",
+                  name: "Kategorien",
                   value: guild.channels.cache
                     .filter((c) => c.type === 4)
                     .size.toString(),
                   inline: true,
                 },
                 {
-                  name: "Members",
+                  name: "Mitglieder",
                   value: guild.memberCount.toString(),
                   inline: true,
                 },
                 {
-                  name: "Roles",
+                  name: "Rollen",
                   value: guild.roles.cache
                     .filter((r) => r.name != "@everyone")
                     .size.toString(),
                   inline: true,
                 },
                 {
-                  name: "Created",
+                  name: "Erstellt",
                   value: `<t:${
                     Math.round(guild.createdTimestamp / 1000)
                   }:F> (<t:${Math.round(guild.createdTimestamp / 1000)}:R>)`,
                 },
                 {
-                  name: "Role List",
+                  name: "Rollenliste",
                   value: guild.roles.cache
                     .filter((r) => r.name != "@everyone")
                     .map((r) => `<@&${r.id}>`)

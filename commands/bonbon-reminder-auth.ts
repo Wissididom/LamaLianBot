@@ -3,7 +3,7 @@ import Database from "../database/sqlite.ts";
 
 const exportObj = {
   name: "bonbon-reminder-auth",
-  description: "Gets the auth url for authorizing the bonbon reminder",
+  description: "Gibt die Links zum Autorisieren der Bonbon-Erinnerung aus",
   permissions: [],
   registerObject: () =>
     new SlashCommandBuilder()
@@ -24,7 +24,7 @@ const exportObj = {
         }`;
       await interaction.reply({
         content:
-          `Streamer-Account: [Authorize](<${streamerAuthUrl}>)\nChatter-Account: [Authorize](<${chatterAuthUrl}>)\nNach der Authorisierung kommt eine Seite, die nicht geladen werden kann. Wenn in der url nichts von error steht hat alles geklappt.`,
+          `Streamer-Account: [Autorisieren](<${streamerAuthUrl}>)\nChatter-Account: [Autorisieren](<${chatterAuthUrl}>)\nNach der Autorisierung kommt eine Seite, die nicht geladen werden kann. Wenn in der URL nichts von error steht, hat alles geklappt.`,
         flags: MessageFlags.Ephemeral,
       });
     }
