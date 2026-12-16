@@ -4,7 +4,7 @@ import {
   Events,
   VoiceState,
 } from "discord.js";
-import { getChannelByEventName } from "../logging.ts";
+import { getChannelByEventName, isIgnored } from "../logging.ts";
 
 export default async function handleVoiceStateUpdate(
   oldState: VoiceState,
@@ -15,6 +15,11 @@ export default async function handleVoiceStateUpdate(
     Events.VoiceStateUpdate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (
+    await isIgnored(Events.VoiceStateUpdate, {
+      channelIds: [oldState.channelId, newState.channelId],
+    })
+  ) return;
   const embed = new EmbedBuilder().setTimestamp();
   if (newState.member) embed.setThumbnail("attachment://avatar.gif");
   if (oldState.channel == null && newState.channel != null) {

@@ -22,9 +22,14 @@ export { default as handleGuildRoleUpdate } from "./logging/guild-role-update.ts
 export { default as handleUserUpdate } from "./logging/user-update.ts";
 export { default as handleVoiceStateUpdate } from "./logging/voice-state-update.ts";
 
-type LogConfig = {
+type IgnoreLists = {
+  ignoredChannels?: string[];
+  ignoredRoles?: string[];
+};
+
+type LogConfig = IgnoreLists & {
   loggingChannel: string;
-  events: { name: string; channel?: string | null }[];
+  events: (IgnoreLists & { name: string; channel?: string | null })[];
 };
 
 let logConfig: Promise<LogConfig> | undefined;
@@ -65,6 +70,34 @@ export async function getChannelByEventName(client: Client, eventName: string) {
     return logChannels[loggingChannel];
   }
   return await fetchLogChannel(client, event.channel || loggingChannel);
+}
+
+/**
+ * Whether an event should not be logged because a channel or role it is
+ * about is listed in ignoredChannels / ignoredRoles, either at the top level
+ * of log-config.ts or on the event itself.
+ */
+export async function isIgnored(
+  eventName: string,
+  ids: {
+    channelIds?: (string | null | undefined)[];
+    roleIds?: (string | null | undefined)[];
+  },
+): Promise<boolean> {
+  const config = await loadLogConfig();
+  const event = config.events.find((e) => e.name == eventName);
+  const ignoredChannels = [
+    ...(config.ignoredChannels ?? []),
+    ...(event?.ignoredChannels ?? []),
+  ];
+  const ignoredRoles = [
+    ...(config.ignoredRoles ?? []),
+    ...(event?.ignoredRoles ?? []),
+  ];
+  return (ids.channelIds ?? []).some((id) =>
+    id != null && ignoredChannels.includes(id)
+  ) ||
+    (ids.roleIds ?? []).some((id) => id != null && ignoredRoles.includes(id));
 }
 
 export function getChannelTypeAsString(type: ChannelType) {

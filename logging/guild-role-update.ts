@@ -1,5 +1,5 @@
 import { AuditLogEvent, EmbedBuilder, Events, Role } from "discord.js";
-import { getChannelByEventName } from "../logging.ts";
+import { getChannelByEventName, isIgnored } from "../logging.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildRoleUpdate(
@@ -11,6 +11,9 @@ export default async function handleGuildRoleUpdate(
     Events.GuildRoleUpdate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (await isIgnored(Events.GuildRoleUpdate, { roleIds: [newRole.id] })) {
+    return;
+  }
   let fieldsAdded = false;
   const embed = new EmbedBuilder()
     .setTitle("Rolle bearbeitet")
