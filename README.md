@@ -75,8 +75,6 @@ wird unter `./database/sqlite.db` angelegt.
 | `BONBON_REMINDER_HOURS`                     | Stunden, zu denen erinnert wird, z. B. `9,21`                                                                                       |
 
 Nicht gesetzte Variablen deaktivieren in der Regel die jeweilige Funktion.
-Ausnahme: `BIRTHDAY_WISHING_HOUR` und `BONBON_REMINDER_HOURS` müssen gesetzt
-sein, sonst werden die Hintergrundaufgaben beim Start nicht eingeplant.
 
 ### `log-config.ts`
 
