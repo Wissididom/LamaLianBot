@@ -23,7 +23,7 @@ export function scheduleWorkers(client: Client, db: Database) {
           try {
             await worker.run(client, db);
           } catch (err) {
-            console.error(`Error running ${worker.name} worker: ${err}`);
+            console.error(`Error running ${worker.name} worker:`, err);
           }
         },
         {

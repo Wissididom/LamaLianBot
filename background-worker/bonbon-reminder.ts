@@ -14,7 +14,7 @@ async function getTwitchToken(clientId: string, clientSecret: string) {
     body: params,
   });
   if (!res.ok) {
-    throw `failed to get token: ${res.status} ${await res.text()}`;
+    throw new Error(`failed to get token: ${res.status} ${await res.text()}`);
   }
   return await res.json() as {
     access_token: string;
@@ -46,7 +46,9 @@ async function sendChatMessage(
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
-    throw `failed to send message: ${res.status} ${await res.text()}`;
+    throw new Error(
+      `failed to send message: ${res.status} ${await res.text()}`,
+    );
   }
   const responseText = await res.text();
   console.log(
@@ -84,7 +86,9 @@ async function sendChatAnnouncement(
     },
   );
   if (!res.ok) {
-    throw `failed to send message: ${res.status} ${await res.text()}`;
+    throw new Error(
+      `failed to send announcement: ${res.status} ${await res.text()}`,
+    );
   }
   console.log(
     `Bonbon-Reminder-Announcement: ${new Date()}: ${senderId} -> ${broadcasterId}`,
@@ -110,21 +114,29 @@ const exportObj = {
     const token = await getTwitchToken(clientId, clientSecret);
     for (const configEntry of config) {
       for (const channelId of configEntry.channelIds) {
-        if (configEntry.useAnnouncements) {
-          await sendChatAnnouncement(
-            token.access_token,
-            clientId,
-            channelId,
-            configEntry.senderId,
-            configEntry.textMessage,
-          );
-        } else {
-          await sendChatMessage(
-            token.access_token,
-            clientId,
-            channelId,
-            configEntry.senderId,
-            configEntry.textMessage,
+        // One failing channel shouldn't stop the reminder for the others.
+        try {
+          if (configEntry.useAnnouncements) {
+            await sendChatAnnouncement(
+              token.access_token,
+              clientId,
+              channelId,
+              configEntry.senderId,
+              configEntry.textMessage,
+            );
+          } else {
+            await sendChatMessage(
+              token.access_token,
+              clientId,
+              channelId,
+              configEntry.senderId,
+              configEntry.textMessage,
+            );
+          }
+        } catch (err) {
+          console.error(
+            `Bonbon reminder for channel ${channelId} failed:`,
+            err,
           );
         }
       }
