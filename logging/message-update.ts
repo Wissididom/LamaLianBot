@@ -33,9 +33,9 @@ export default async function handleMessageUpdate(
     new Date(newMessage.createdTimestamp).getTime() / 1000,
   );
   const author = newMessage.member
-    ? `<@${newMessage.member.id}> (\`${newMessage.member.displayName}\` - \`${newMessage.member.user.username}\` - ${newMessage.member.id})`
+    ? `<@${newMessage.member.id}> (\`${newMessage.member.displayName}\` - \`${newMessage.member.user.username}\`)`
     : newMessage.author
-    ? `<@${newMessage.author.id}> (\`${newMessage.author.displayName}\` - \`${newMessage.author.username}\` - ${newMessage.author.id})`
+    ? `<@${newMessage.author.id}> (\`${newMessage.author.displayName}\` - \`${newMessage.author.username}\`)`
     : "N/A";
   // Not cached (e.g. sent before a restart): use the stored copy, if any.
   const oldContent = oldMessage.content ??

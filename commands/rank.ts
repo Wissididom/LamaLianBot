@@ -18,7 +18,7 @@ async function getLevellingRankResponseObject(db: Database, user: User) {
             {
               name: "User",
               value:
-                `<@${user.id}> (\`${user.displayName}\` - \`${user.username}\` - ${user.id})`,
+                `<@${user.id}> (\`${user.displayName}\` - \`${user.username}\`)`,
             },
             { name: "Rank", value: `#${i + 1}` },
             {
@@ -27,7 +27,7 @@ async function getLevellingRankResponseObject(db: Database, user: User) {
                 databaseTable[i].nextLvlXp
               } XP)`,
             },
-          ),
+          ).setFooter({ text: `Nutzer-ID: ${user.id}` }),
         ],
       };
     }
@@ -37,8 +37,9 @@ async function getLevellingRankResponseObject(db: Database, user: User) {
       new EmbedBuilder()
         .setTitle("Kein Levelling-Eintrag")
         .setDescription(
-          `Es konnt kein Levelling-Eintrag für <@${user.id}> (\`${user.displayName}\` - \`${user.username}\` - ${user.id}) gefunden werden!`,
-        ),
+          `Es konnt kein Levelling-Eintrag für <@${user.id}> (\`${user.displayName}\` - \`${user.username}\`) gefunden werden!`,
+        )
+        .setFooter({ text: `Nutzer-ID: ${user.id}` }),
     ],
   };
 }
