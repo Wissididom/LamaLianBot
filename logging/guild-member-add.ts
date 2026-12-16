@@ -27,7 +27,7 @@ export default async function handleGuildMemberAdd(member: GuildMember) {
       new EmbedBuilder()
         .setTitle("Mitglied beigetreten")
         .setDescription(
-          `<@${member.id}> (\`${member.displayName}\` - \`${member.user.username}\` - ${member.id})`,
+          `<@${member.id}> (\`${member.displayName}\` - \`${member.user.username}\`)`,
         )
         .setThumbnail("attachment://avatar.gif")
         .setFields(

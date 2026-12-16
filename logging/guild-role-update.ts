@@ -18,7 +18,7 @@ export default async function handleGuildRoleUpdate(
   const embed = new EmbedBuilder()
     .setTitle("Rolle bearbeitet")
     .setDescription(`**Rolle <@&${newRole.id}> (${newRole.name}) bearbeitet**`)
-    .setFooter({ text: `Role-ID: ${newRole.id}` })
+    .setFooter({ text: `Rollen-ID: ${newRole.id}` })
     .setTimestamp();
   if (oldRole.hexColor != newRole.hexColor) {
     embed.addFields({
@@ -108,8 +108,11 @@ export default async function handleGuildRoleUpdate(
     embed.addFields({
       name: "Moderator",
       value:
-        `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\` - \`${updater.id}\`)`,
+        `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\`)`,
       inline: false,
+    });
+    embed.setFooter({
+      text: `Rollen-ID: ${newRole.id}; Moderator-ID: ${updater.id}`,
     });
     fieldsAdded = true;
   }

@@ -7,6 +7,7 @@ import Clear from "./commands/clear.ts";
 import ForgetBirthday from "./commands/forget-birthday.ts";
 import Kick from "./commands/kick.ts";
 import Levels from "./commands/levels.ts";
+import LookupUser from "./commands/lookup-user.ts";
 import Mute from "./commands/mute.ts";
 import NextBirthdays from "./commands/next-birthdays.ts";
 import Ping from "./commands/ping.ts";
@@ -41,6 +42,7 @@ const commands = [
   ForgetBirthday,
   Kick,
   Levels,
+  LookupUser,
   Mute,
   NextBirthdays,
   Ping,
