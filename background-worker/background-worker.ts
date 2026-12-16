@@ -5,6 +5,7 @@ import RemindWorker from "./remind-worker.ts";
 import { schedule } from "node-cron";
 import { Client } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { getTimezone } from "../utils.ts";
 
 const workers = [
   BirthdayRoleWorker,
@@ -26,7 +27,7 @@ export function scheduleWorkers(client: Client, db: Database) {
         }
       },
       {
-        timezone: Deno.env.get("BIRTHDAY_TIMEZONE"),
+        timezone: getTimezone(),
       },
     );
   }
