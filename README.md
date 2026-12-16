@@ -26,7 +26,7 @@ Bonbon-Erinnerung im Twitch-Chat.
 3. Slash-Commands bei Discord registrieren (einmalig und immer, wenn sich
    Commands ändern):
    ```sh
-   deno run --env -ERWN setupCommands.ts
+   deno task register
    ```
 4. Bot starten:
    ```sh
