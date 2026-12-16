@@ -1,5 +1,4 @@
 import { Client } from "discord.js";
-import { DateTime } from "luxon";
 import Database from "../database/sqlite.ts";
 
 async function sendMessage(client: Client, userId: string, message: string) {
@@ -15,35 +14,22 @@ const exportObj = {
   name: "remind",
   description: "background worker that sends reminder messages",
   cron: `* * * * * *`,
+  // Sends every reminder that is due, so a missed tick (e.g. during a
+  // restart) only delays a reminder instead of losing it.
   run: async (client: Client, db: Database) => {
-    const reminders = await db.getUpcomingReminder();
-    const now = DateTime.now().startOf("second");
-    let foundReminder = false;
-    for (const reminder of reminders) {
+    for (const reminder of db.getDueReminders()) {
+      // Delete first: a slow DM must not let the next tick (one second later)
+      // send it again. A failed send (e.g. closed DMs) isn't retried.
+      db.deleteReminder(reminder.id);
       try {
-        const reminderTime = DateTime.fromObject({
-          year: reminder.year,
-          month: reminder.month,
-          day: reminder.day,
-          hour: reminder.hour,
-          minute: reminder.minute,
-          second: reminder.second,
-        });
-        if (reminderTime.equals(now)) {
-          await sendMessage(
-            client,
-            reminder.userId,
-            `Reminder: ${reminder.topic}`,
-          );
-          await db.deleteReminder(reminder.id);
-          foundReminder = true;
-        }
+        await sendMessage(
+          client,
+          reminder.userId,
+          `Reminder: ${reminder.topic}`,
+        );
       } catch (err) {
-        console.error(`Error processing reminder ${reminder.id}:`, err);
+        console.error(`Error sending reminder ${reminder.id}:`, err);
       }
-    }
-    if (foundReminder) {
-      await db.deleteOldReminders();
     }
   },
 };
