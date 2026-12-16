@@ -13,7 +13,11 @@ import {
   Role,
   User,
 } from "discord.js";
-import { getChannelByEventName, getChannelTypeAsString } from "../logging.ts";
+import {
+  getChannelByEventName,
+  getChannelTypeAsString,
+  isIgnored,
+} from "../logging.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleChannelUpdate(
@@ -25,6 +29,9 @@ export default async function handleChannelUpdate(
     Events.ChannelUpdate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (await isIgnored(Events.ChannelUpdate, { channelIds: [newChannel.id] })) {
+    return;
+  }
   if (oldChannel instanceof DMChannel || newChannel instanceof DMChannel) {
     return;
   }

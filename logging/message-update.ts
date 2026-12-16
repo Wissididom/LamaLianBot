@@ -6,7 +6,7 @@ import {
   OmitPartialGroupDMChannel,
   PartialMessage,
 } from "discord.js";
-import { getChannelByEventName } from "../logging.ts";
+import { getChannelByEventName, isIgnored } from "../logging.ts";
 
 export default async function handleMessageUpdate(
   oldMessage: OmitPartialGroupDMChannel<Message<boolean> | PartialMessage>,
@@ -20,6 +20,14 @@ export default async function handleMessageUpdate(
     Events.MessageUpdate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (
+    await isIgnored(Events.MessageUpdate, {
+      channelIds: [
+        newMessage.channelId,
+        newMessage.channel.isThread() ? newMessage.channel.parentId : null,
+      ],
+    })
+  ) return;
   const timestamp = Math.floor(
     new Date(newMessage.createdTimestamp).getTime() / 1000,
   );

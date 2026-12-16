@@ -1,5 +1,5 @@
 import { AuditLogEvent, EmbedBuilder, Events, Role } from "discord.js";
-import { getChannelByEventName } from "../logging.ts";
+import { getChannelByEventName, isIgnored } from "../logging.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
 
 export default async function handleGuildRoleCreate(role: Role) {
@@ -8,6 +8,7 @@ export default async function handleGuildRoleCreate(role: Role) {
     Events.GuildRoleCreate,
   );
   if (!logChannel) return; // Don't handle event, if logChannel is not set
+  if (await isIgnored(Events.GuildRoleCreate, { roleIds: [role.id] })) return;
   const createdTimestamp = Math.floor(
     new Date(role.createdTimestamp).getTime() / 1000,
   );
