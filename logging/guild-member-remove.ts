@@ -46,7 +46,7 @@ export default async function handleGuildMemberRemove(
       value: member.roles.cache
         .filter((role) => role.name != "@everyone")
         .map((role) => `<@&${role.id}>`)
-        .join(", "),
+        .join(", ") || "Keine",
       inline: false,
     },
   ];

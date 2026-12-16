@@ -2,19 +2,37 @@ import assert from "node:assert/strict";
 import type { Guild, GuildMember } from "discord.js";
 import { getMembershipAtBan, rememberRemovedMember } from "./member-history.ts";
 
+// Every member has the @everyone role, whose ID is the guild's ID ("g").
+const roles = (ids: string[]) => ({
+  cache: new Map(["g", ...ids].map((id) => [id, {}])),
+});
+
 function fakeGuild(cached: Record<string, number | null> = {}) {
-  return {
+  const guild = {
     id: "g",
     members: {
       cache: {
         get: (id: string) =>
-          id in cached ? { joinedTimestamp: cached[id] } : undefined,
+          id in cached
+            ? { guild, joinedTimestamp: cached[id], roles: roles(["mod"]) }
+            : undefined,
       },
     },
-  } as unknown as Guild;
+  };
+  return guild as unknown as Guild;
 }
-const fakeMember = (guild: Guild, id: string, joinedTimestamp: number | null) =>
-  ({ guild, id, joinedTimestamp }) as unknown as GuildMember;
+const fakeMember = (
+  guild: Guild,
+  id: string,
+  joinedTimestamp: number | null,
+  roleIds: string[] = [],
+) =>
+  ({
+    guild,
+    id,
+    joinedTimestamp,
+    roles: roles(roleIds),
+  }) as unknown as GuildMember;
 
 Deno.test({
   name: "getMembershipAtBan: member still cached",
@@ -24,6 +42,7 @@ Deno.test({
     assert.deepEqual(await getMembershipAtBan(guild, "u1", 0), {
       wasMember: true,
       joinedTimestamp: 1000,
+      roleIds: ["mod"],
     });
   },
 });
@@ -33,10 +52,11 @@ Deno.test({
   sanitizeOps: false,
   fn: async () => {
     const guild = fakeGuild();
-    rememberRemovedMember(fakeMember(guild, "u2", 2000));
+    rememberRemovedMember(fakeMember(guild, "u2", 2000, ["vip", "sub"]));
     assert.deepEqual(await getMembershipAtBan(guild, "u2", 0), {
       wasMember: true,
       joinedTimestamp: 2000,
+      roleIds: ["vip", "sub"],
     });
   },
 });
@@ -50,6 +70,7 @@ Deno.test({
     assert.deepEqual(await getMembershipAtBan(guild, "u3", 50), {
       wasMember: true,
       joinedTimestamp: null,
+      roleIds: [],
     });
   },
 });

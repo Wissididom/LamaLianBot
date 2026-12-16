@@ -91,6 +91,17 @@ client.on(Events.ClientReady, () => {
     type: ActivityType.Watching,
   });
   scheduleWorkers(client, getDatabase());
+  // Load every member once, so leave/kick/ban logs always know a member's
+  // roles and join date. discord.js keeps the cache up to date afterwards.
+  for (const guild of client.guilds.cache.values()) {
+    guild.members.fetch()
+      .then((members) =>
+        console.log(`Cached ${members.size} members of ${guild.name}`)
+      )
+      .catch((err) =>
+        console.error(`Failed to fetch members of ${guild.name}:`, err)
+      );
+  }
 });
 
 client.on(Events.MessageCreate, async (msg: Message) => {
