@@ -41,7 +41,7 @@ export default async function handleGuildEmojiCreate(emoji: GuildEmoji) {
         name: "Autor",
         value: emoji.managed || !author
           ? "N/A"
-          : `<@${author.id}> (\`${author.displayName}\` - \`${author.username}\` - ${author.id})`,
+          : `<@${author.id}> (\`${author.displayName}\` - \`${author.username}\`)`,
         inline: false,
       },
       {
@@ -76,7 +76,11 @@ export default async function handleGuildEmojiCreate(emoji: GuildEmoji) {
       },
     )
     .setThumbnail("attachment://emoji.gif")
-    .setFooter({ text: `Emoji-ID: ${emoji.id}` })
+    .setFooter({
+      text: emoji.managed || !author
+        ? `Emoji-ID: ${emoji.id}`
+        : `Emoji-ID: ${emoji.id}; Ersteller-ID: ${author.id}`,
+    })
     .setTimestamp();
   await logChannel.send({
     embeds: [embed],

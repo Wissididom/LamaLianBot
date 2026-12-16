@@ -55,7 +55,7 @@ export default async function handleGuildRoleDelete(role: Role) {
         inline: true,
       },
     )
-    .setFooter({ text: `Role-ID: ${role.id}` })
+    .setFooter({ text: `Rollen-ID: ${role.id}` })
     .setTimestamp();
   const deleter =
     (await fetchAuditLogEntry(role.guild, AuditLogEvent.RoleDelete, role.id))
@@ -64,8 +64,11 @@ export default async function handleGuildRoleDelete(role: Role) {
     embed.addFields({
       name: "Moderator",
       value:
-        `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\` - \`${deleter.id}\`)`,
+        `<@${deleter.id}> (\`${deleter.displayName}\` - \`${deleter.username}\`)`,
       inline: false,
+    });
+    embed.setFooter({
+      text: `Rollen-ID: ${role.id}; Moderator-ID: ${deleter.id}`,
     });
   }
   await logChannel.send({

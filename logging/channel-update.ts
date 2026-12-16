@@ -263,8 +263,11 @@ export default async function handleChannelUpdate(
     embed.addFields({
       name: "Moderator",
       value:
-        `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\` - \`${updater.id}\`)`,
+        `<@${updater.id}> (\`${updater.displayName}\` - \`${updater.username}\`)`,
       inline: false,
+    });
+    embed.setFooter({
+      text: `Kanal-ID: ${newChannel.id}; Moderator-ID: ${updater.id}`,
     });
   }
   await logChannel.send({

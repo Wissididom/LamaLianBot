@@ -24,7 +24,7 @@ export default async function handleUserUpdate(
   const embed = new EmbedBuilder()
     .setTitle("Benutzerprofil aktualisiert")
     .setDescription(
-      `**<@${newUser.id}> (\`${newUser.displayName}\` - \`${newUser.username}\` - ${newUser.id}) hat sein/ihr Profil aktualisiert**`,
+      `**<@${newUser.id}> (\`${newUser.displayName}\` - \`${newUser.username}\`) hat sein/ihr Profil aktualisiert**`,
     )
     .setThumbnail("attachment://avatar.gif")
     .setFooter({ text: `Nutzer-ID: ${newUser.id}` })

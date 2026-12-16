@@ -37,7 +37,7 @@ export default async function handleGuildBanAdd(ban: GuildBan) {
       new EmbedBuilder()
         .setTitle("Mitglied gebannt")
         .setDescription(
-          `**<@${ban.user.id}> (\`${ban.user.displayName}\` - \`${ban.user.username}\` - ${ban.user.id})**`,
+          `**<@${ban.user.id}> (\`${ban.user.displayName}\` - \`${ban.user.username}\`)**`,
         )
         .setThumbnail("attachment://avatar.gif")
         .setFields(
@@ -73,7 +73,7 @@ export default async function handleGuildBanAdd(ban: GuildBan) {
           {
             name: "Moderator",
             value: banner
-              ? `<@${banner.id}> (\`${banner.displayName}\` - \`${banner.username}\` - ${banner.id})`
+              ? `<@${banner.id}> (\`${banner.displayName}\` - \`${banner.username}\`)`
               : "N/A",
             inline: false,
           },

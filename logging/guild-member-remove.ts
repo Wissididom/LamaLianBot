@@ -59,7 +59,7 @@ export default async function handleGuildMemberRemove(
     fields.push({
       name: "Moderator",
       value:
-        `<@${kicker.id}> (\`${kicker.displayName}\` - \`${kicker.username}\` - ${kicker.id})`,
+        `<@${kicker.id}> (\`${kicker.displayName}\` - \`${kicker.username}\`)`,
       inline: true,
     });
   } else {

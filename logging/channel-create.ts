@@ -58,8 +58,11 @@ export default async function handleChannelCreate(channel: GuildChannel) {
     embed.addFields({
       name: "Moderator",
       value:
-        `<@${creator.id}> (\`${creator.displayName}\` - \`${creator.username}\` - \`${creator.id}\`)`,
+        `<@${creator.id}> (\`${creator.displayName}\` - \`${creator.username}\`)`,
       inline: false,
+    });
+    embed.setFooter({
+      text: `Kanal-ID: ${channel.id}; Moderator-ID: ${creator.id}`,
     });
   }
   await logChannel.send({
