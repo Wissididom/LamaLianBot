@@ -9,7 +9,7 @@ import {
 import Database from "../database/sqlite.ts";
 
 async function getLevellingRankResponseObject(db: Database, user: User) {
-  const databaseTable = await db.getLevelling(user.id);
+  const databaseTable = await db.getLevelling(); // All users, by XP
   for (let i = 0; i < databaseTable.length; i++) {
     if (databaseTable[i].userId == user.id) {
       return {
