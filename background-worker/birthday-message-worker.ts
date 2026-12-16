@@ -1,5 +1,5 @@
 import { DateTime, Interval } from "luxon";
-import { fetchMember, isLeapYearFallbackToday } from "../utils.ts";
+import { fetchMember, getTimezone, isLeapYearFallbackToday } from "../utils.ts";
 import { Client, GuildMember } from "discord.js";
 import Database from "../database/sqlite.ts";
 
@@ -76,7 +76,7 @@ const exportObj = {
   cron: `0 0 ${Deno.env.get("BIRTHDAY_WISHING_HOUR")} * * *`,
   run: async (client: Client, db: Database) => {
     const guildId = Deno.env.get("GUILD");
-    const timezone = Deno.env.get("BIRTHDAY_TIMEZONE");
+    const timezone = getTimezone();
     if (!guildId || !timezone) return;
     const currentDate = DateTime.now().setZone(timezone);
     const guild = await client.guilds.fetch(guildId);

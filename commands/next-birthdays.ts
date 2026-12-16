@@ -1,6 +1,7 @@
 import { EmbedBuilder, Interaction, SlashCommandBuilder } from "discord.js";
 import { DateTime, Interval } from "luxon";
 import Database from "../database/sqlite.ts";
+import { getTimezone } from "../utils.ts";
 
 const exportObj = {
   name: "next-birthdays",
@@ -80,7 +81,7 @@ const exportObj = {
             new EmbedBuilder().setTitle("Bevorstehende Geburtstage").addFields(
               birthdayKeys.slice(0, 10).map((birthdayKey) => {
                 const currentDate = DateTime.now().setZone(
-                  Deno.env.get("BIRTHDAY_TIMEZONE"),
+                  getTimezone(),
                 );
                 let value = "";
                 let overallBirthday = null;
@@ -96,7 +97,7 @@ const exportObj = {
                       second: 0,
                     },
                     {
-                      zone: Deno.env.get("BIRTHDAY_TIMEZONE"),
+                      zone: getTimezone(),
                     },
                   );
                   let birthdayThisYear = birthDateTime.set({
