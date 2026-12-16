@@ -7,6 +7,7 @@ import {
 } from "discord.js";
 import { getChannelByEventName } from "../logging.ts";
 import { fetchAuditLogEntry } from "../utils.ts";
+import { getMembershipAtBan } from "../member-history.ts";
 
 export default async function handleGuildBanAdd(ban: GuildBan) {
   const logChannel = await getChannelByEventName(
@@ -22,6 +23,10 @@ export default async function handleGuildBanAdd(ban: GuildBan) {
     ban.user.displayAvatarURL(),
     { name: "avatar.gif" },
   );
+  const membership = await getMembershipAtBan(ban.guild, ban.user.id);
+  const joinedTimestamp = membership.wasMember && membership.joinedTimestamp
+    ? Math.floor(membership.joinedTimestamp / 1000)
+    : null;
   const banner = (await fetchAuditLogEntry(
     ban.guild,
     AuditLogEvent.MemberBanAdd,
@@ -46,6 +51,20 @@ export default async function handleGuildBanAdd(ban: GuildBan) {
             value: `<t:${createdTimestamp}:F> (<t:${createdTimestamp}:R>)`,
             inline: false,
           },
+          {
+            name: "War auf dem Server",
+            value: membership.wasMember ? "Ja" : "Nein",
+            inline: true,
+          },
+          ...(membership.wasMember
+            ? [{
+              name: "Server beigetreten",
+              value: joinedTimestamp
+                ? `<t:${joinedTimestamp}:F> (<t:${joinedTimestamp}:R>)`
+                : "Unbekannt",
+              inline: true,
+            }]
+            : []),
           {
             name: "Moderator",
             value: banner
