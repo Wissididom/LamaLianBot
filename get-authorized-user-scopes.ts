@@ -11,7 +11,7 @@ async function getTwitchToken(clientId: string, clientSecret: string) {
     body: params,
   });
   if (!res.ok) {
-    throw `failed to get token: ${res.status} ${await res.text()}`;
+    throw new Error(`failed to get token: ${res.status} ${await res.text()}`);
   }
   return await res.json() as {
     access_token: string;
@@ -40,7 +40,9 @@ async function getAuthorizationByUsers(
     },
   );
   if (!res.ok) {
-    throw `failed to get authorizations: ${res.status} ${await res.text()}`;
+    throw new Error(
+      `failed to get authorizations: ${res.status} ${await res.text()}`,
+    );
   }
   return (await res.json()) as {
     data: {
