@@ -6,15 +6,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import Database from "../database/sqlite.ts";
-
-function getXpFromLvl0To(level: number): number {
-  if (level <= 0) {
-    return 100;
-  }
-  const xpPrevious = getXpFromLvl0To(level - 1);
-  const xpOnlyNextLvl = 5 * level ** 2 + 50 * level + 100;
-  return xpOnlyNextLvl + xpPrevious;
-}
+import { getXpForLevel } from "../levelling.ts";
 
 async function getImportMee6ResponseObject(
   db: Database,
@@ -73,7 +65,7 @@ async function getImportMee6ResponseObject(
       0,
       player.xp,
       player.level,
-      getXpFromLvl0To(player.level),
+      getXpForLevel(player.level + 1),
     );
     importCount++;
   }

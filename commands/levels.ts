@@ -2,10 +2,10 @@ import {
   EmbedBuilder,
   Interaction,
   MessageFlags,
-  PermissionsBitField,
   SlashCommandBuilder,
 } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { getLevel, getXpForLevel } from "../levelling.ts";
 
 async function getLevellingLevelsResponseObject(
   db: Database,
@@ -15,10 +15,12 @@ async function getLevellingLevelsResponseObject(
   const databaseTable = await db.getLevelling();
   const response = [];
   for (let i = 0; i < databaseTable.length; i++) {
+    const xp = databaseTable[i].xp;
+    const level = getLevel(xp);
     response.push(
-      `Rang ${i + 1}; <@${databaseTable[i].userId}>; Level ${
-        databaseTable[i].lvl
-      } (${databaseTable[i].xp} / ${databaseTable[i].nextLvlXp} XP)`,
+      `Rang ${i + 1}; <@${databaseTable[i].userId}>; Level ${level} (${xp} / ${
+        getXpForLevel(level + 1)
+      } XP)`,
     );
   }
   if (response.length > 0) {
@@ -68,7 +70,7 @@ async function getLevellingLevelsResponseObject(
 const exportObj = {
   name: "levels",
   description: "Ruft eine Liste an Rängen und Usern ab",
-  permissions: [PermissionsBitField.Flags.BanMembers],
+  permissions: [],
   registerObject: () =>
     new SlashCommandBuilder()
       .setName(exportObj.name)
