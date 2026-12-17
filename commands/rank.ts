@@ -2,16 +2,18 @@ import {
   EmbedBuilder,
   Interaction,
   MessageFlags,
-  PermissionsBitField,
   SlashCommandBuilder,
   User,
 } from "discord.js";
 import Database from "../database/sqlite.ts";
+import { getLevel, getXpForLevel } from "../levelling.ts";
 
 async function getLevellingRankResponseObject(db: Database, user: User) {
   const databaseTable = await db.getLevelling(); // All users, by XP
   for (let i = 0; i < databaseTable.length; i++) {
     if (databaseTable[i].userId == user.id) {
+      const xp = databaseTable[i].xp;
+      const level = getLevel(xp);
       return {
         embeds: [
           new EmbedBuilder().setTitle(`Dein Rang`).addFields(
@@ -23,9 +25,7 @@ async function getLevellingRankResponseObject(db: Database, user: User) {
             { name: "Rank", value: `#${i + 1}` },
             {
               name: "Level",
-              value: `${databaseTable[i].lvl} (${databaseTable[i].xp} / ${
-                databaseTable[i].nextLvlXp
-              } XP)`,
+              value: `${level} (${xp} / ${getXpForLevel(level + 1)} XP)`,
             },
           ).setFooter({ text: `Nutzer-ID: ${user.id}` }),
         ],
@@ -47,7 +47,7 @@ async function getLevellingRankResponseObject(db: Database, user: User) {
 const exportObj = {
   name: "rank",
   description: "Den Rang eines Users oder deinen eigenen abfragen",
-  permissions: [PermissionsBitField.Flags.BanMembers],
+  permissions: [],
   registerObject: () =>
     new SlashCommandBuilder()
       .setName(exportObj.name)
