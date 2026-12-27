@@ -4,7 +4,7 @@ import {
   PermissionsBitField,
   SlashCommandBuilder,
 } from "discord.js";
-import { fetchMember } from "../utils.ts";
+import { canModerate, fetchMember, MAX_REASON_LENGTH } from "../utils.ts";
 import Database from "../database/sqlite.ts";
 
 const exportObj = {
@@ -34,6 +34,7 @@ const exportObj = {
           .setName("reason")
           .setDescription("Die Begründung für den Timeout")
           .setRequired(false)
+          .setMaxLength(MAX_REASON_LENGTH)
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -58,6 +59,18 @@ const exportObj = {
         if (!member.moderatable) {
           await interaction.editReply({
             content: `${member.user?.tag} kann ich nicht in Timeout versetzen!`,
+          });
+          return;
+        }
+        if (
+          !canModerate(
+            await interaction.guild.members.fetch(interaction.user.id),
+            member,
+          )
+        ) {
+          await interaction.editReply({
+            content:
+              `Du kannst ${member.user.tag} nicht in Timeout versetzen, da die höchste Rolle des Users nicht unter deiner liegt!`,
           });
           return;
         }

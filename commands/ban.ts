@@ -6,7 +6,7 @@ import {
   SlashCommandBuilder,
   User,
 } from "discord.js";
-import { fetchMember } from "../utils.ts";
+import { canModerate, fetchMember, MAX_REASON_LENGTH } from "../utils.ts";
 import Database from "../database/sqlite.ts";
 
 const exportObj = {
@@ -36,6 +36,7 @@ const exportObj = {
           .setName("reason")
           .setDescription("Die Begründung für den Bann")
           .setRequired(false)
+          .setMaxLength(MAX_REASON_LENGTH)
       ),
   runInteraction: async (interaction: Interaction, _db: Database) => {
     if (interaction.guild?.available && interaction.isChatInputCommand()) {
@@ -70,6 +71,18 @@ const exportObj = {
         if (member && !member.bannable) {
           await interaction.editReply({
             content: `${member.user?.tag} kann ich nicht bannen!`,
+          });
+          return;
+        }
+        if (
+          member && !canModerate(
+            await interaction.guild.members.fetch(interaction.user.id),
+            member,
+          )
+        ) {
+          await interaction.editReply({
+            content:
+              `Du kannst ${member.user.tag} nicht bannen, da die höchste Rolle des Users nicht unter deiner liegt!`,
           });
           return;
         }
