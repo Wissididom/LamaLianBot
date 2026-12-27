@@ -1,6 +1,7 @@
 import {
   AuditLogEvent,
   Guild,
+  GuildMember,
   GuildMemberManager,
   UserResolvable,
 } from "discord.js";
@@ -37,6 +38,25 @@ export async function fetchMember(
     }
     throw err;
   }
+}
+
+/**
+ * Max length of a reason given by a moderator. Audit log reasons are limited
+ * to 512 characters, so leave room for the moderator's name.
+ */
+export const MAX_REASON_LENGTH = 400;
+
+/**
+ * Whether `moderator` is ranked above `target`. Discord requires this when a
+ * member moderates directly, but for commands it only checks the bot's rank.
+ */
+export function canModerate(
+  moderator: GuildMember,
+  target: GuildMember,
+): boolean {
+  if (target.id == target.guild.ownerId) return false;
+  if (moderator.id == moderator.guild.ownerId) return true;
+  return moderator.roles.highest.comparePositionTo(target.roles.highest) > 0;
 }
 
 /**
