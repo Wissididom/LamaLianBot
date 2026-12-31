@@ -19,10 +19,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Not downloaded from raw.githubusercontent.com, because that is cached
+      # for some minutes and would still return the old file after a merge
+      - name: Checkout VorarlbergBots
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Wissididom/VorarlbergBots
+          ref: main
+          path: VorarlbergBots
+          persist-credentials: false
       # The bots share this file. If it differs, copy the one from
       # VorarlbergBots, or make the change there first.
       - name: Compare
         run: |
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/honeypot.ts" \
-            https://raw.githubusercontent.com/Wissididom/VorarlbergBots/main/src/honeypot.ts
-          diff -u "$RUNNER_TEMP/honeypot.ts" honeypot.ts
+          diff -u VorarlbergBots/src/honeypot.ts honeypot.ts
