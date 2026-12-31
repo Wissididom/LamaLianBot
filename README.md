@@ -31,7 +31,7 @@ Discord-App, Konfiguration und Datenbank lassen sich weiterverwenden:
    - `Events.MessageBulkDelete` in der `log-config.ts` loggt auch Nachrichten,
      die auf einmal gelöscht wurden, z. B. mit `/clear` (siehe
      `log-config.example.ts` von VorarlbergBots).
-5. Die Slash-Commands neu registrieren und VorarlbergBots starten.
+5. VorarlbergBots starten. Der Bot registriert seine Slash-Commands selbst.
 
 ## Voraussetzungen
 
@@ -53,17 +53,15 @@ Discord-App, Konfiguration und Datenbank lassen sich weiterverwenden:
    cp twitch-notifications.example.json twitch-notifications.json   # nur für Live-Benachrichtigungen
    ```
    Danach die Werte in den drei Dateien anpassen (siehe unten).
-3. Slash-Commands bei Discord registrieren (einmalig und immer, wenn sich
-   Commands ändern):
-   ```sh
-   deno task register
-   ```
-4. Bot starten:
+3. Bot starten:
    ```sh
    deno task start   # oder: deno task dev (startet bei Änderungen neu)
    ```
 
 `--env` lädt die `.env` aus dem Arbeitsverzeichnis.
+
+Die Slash-Commands registriert der Bot beim Start selbst, wenn sie sich von
+denen bei Discord unterscheiden. `deno task register` registriert sie von Hand.
 
 Optional: `./setup-hooks.sh` installiert einen Pre-Commit-Hook von
 [dotenvx](https://dotenvx.com/), der verhindert, dass eine unverschlüsselte

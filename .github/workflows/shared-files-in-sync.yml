@@ -1,4 +1,4 @@
-name: Honeypot in Sync
+name: Shared Files in Sync
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions: {}
 
 jobs:
   compare:
-    name: Compare honeypot.ts with VorarlbergBots
+    name: Compare shared files with VorarlbergBots
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,8 +28,12 @@ jobs:
           ref: main
           path: VorarlbergBots
           persist-credentials: false
-      # The bots share this file. If it differs, copy the one from
+      # The bots share these files. If one differs, copy the one from
       # VorarlbergBots, or make the change there first.
-      - name: Compare
+      - name: Compare honeypot.ts
         run: |
           diff -u VorarlbergBots/src/honeypot.ts honeypot.ts
+      - name: Compare command-sync.ts
+        if: always()
+        run: |
+          diff -u VorarlbergBots/src/command-sync.ts command-sync.ts
