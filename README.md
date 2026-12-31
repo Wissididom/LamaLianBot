@@ -4,6 +4,35 @@ Discord-Bot für den Server von [LamaLian](https://twitch.tv/lamalian):
 Moderation, Server-Logs, Geburtstage, Level-System, Erinnerungen und eine
 Bonbon-Erinnerung im Twitch-Chat.
 
+> [!IMPORTANT]
+> Bitte erwäge den Umstieg auf
+> [VorarlbergBots](https://github.com/Wissididom/VorarlbergBots). Der Bot kann
+> alles, was LamaLianBot kann, und dazu z. B. YouTube-Benachrichtigungen und
+> geschützte Kanäle. LamaLianBot wird voraussichtlich irgendwann archiviert und
+> dann nicht mehr weiterentwickelt. Siehe
+> [Umstieg auf VorarlbergBots](#umstieg-auf-vorarlbergbots).
+
+## Umstieg auf VorarlbergBots
+
+Discord-App, Konfiguration und Datenbank lassen sich weiterverwenden:
+
+1. VorarlbergBots nach der
+   [Anleitung](https://github.com/Wissididom/VorarlbergBots#readme)
+   installieren.
+2. LamaLianBot beenden. Beide Bots dürfen nicht gleichzeitig mit demselben Token
+   laufen.
+3. `.env`, `log-config.ts`, `database/sqlite.db` und, falls vorhanden,
+   `bonbon-reminder.json` und `twitch-notifications.json` in das
+   Arbeitsverzeichnis von VorarlbergBots kopieren.
+4. Die Konfiguration anpassen:
+   - `GUILD` in der `.env` ist Pflicht.
+   - `ACTIVITY_NAME=twitch.tv/lamalian` in der `.env` behält den bisherigen
+     Status bei.
+   - `Events.MessageBulkDelete` in der `log-config.ts` loggt auch Nachrichten,
+     die auf einmal gelöscht wurden, z. B. mit `/clear` (siehe
+     `log-config.example.ts` von VorarlbergBots).
+5. Die Slash-Commands neu registrieren und VorarlbergBots starten.
+
 ## Voraussetzungen
 
 - [Deno](https://deno.com/) 2.x
