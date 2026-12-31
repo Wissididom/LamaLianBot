@@ -2,7 +2,8 @@
   "tasks": {
     "start": "deno run --env -ERWN main.ts",
     "dev": "deno run --env -ERWN --watch main.ts",
-    "register": "deno run --env -ERWN setupCommands.ts"
+    "register": "deno run --env -ERWN setupCommands.ts",
+    "test": "deno test -ER"
   },
   "imports": {
     "discord.js": "npm:discord.js@^14.29.0",

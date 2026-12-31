@@ -114,12 +114,11 @@ client.on(Events.MessageCreate, async (msg: Message) => {
   } else if (msg.author.bot) {
     return; // Ignore bot messages
   } else {
-    if (Deno.env.has("HONEYPOT_CHANNEL")) {
-      await handleHoneypot(
-        msg,
-        Deno.env.get("HONEYPOT_CHANNEL")!,
-      );
-    }
+    const honeypotTriggered = await handleHoneypot(msg, {
+      channelId: Deno.env.get("HONEYPOT_CHANNEL"),
+      logChannelId: Deno.env.get("HONEYPOT_LOG_CHANNEL"),
+    });
+    if (honeypotTriggered) return; // Don't give XP for the message
     if (Deno.env.get("USE_LEVELLING")?.toLowerCase() == "true") {
       await handleLevelling(getDatabase(), msg);
     }

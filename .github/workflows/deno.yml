@@ -39,4 +39,4 @@ jobs:
           git --no-pager diff --exit-code --color=never
       - name: Run tests
         run: |
-          deno test
+          deno task test
