@@ -73,6 +73,7 @@ wird unter `./database/sqlite.db` angelegt.
 | `LEVELUP_MESSAGE`                           | Level-Up-Nachricht; `{player}` und `{level}` werden ersetzt                                                                         |
 | `LEVELUP_CHANNEL`                           | Kanal-ID, `DM` oder leer (= Kanal der Nachricht)                                                                                    |
 | `HONEYPOT_CHANNEL`                          | Kanal, in dem jede Nachricht eines Nicht-Admins zu einem Softban führt (gegen gehackte Accounts)                                    |
+| `HONEYPOT_LOG_CHANNEL`                      | Kanal, in dem ausgelöste Honeypots geloggt werden (leer = kein Log)                                                                 |
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | Twitch-App für die Bonbon-Erinnerung                                                                                                |
 | `BONBON_REMINDER_HOURS`                     | Stunden, zu denen erinnert wird, z. B. `9,21`                                                                                       |
 
