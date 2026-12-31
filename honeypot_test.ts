@@ -16,7 +16,7 @@ interface SentMessage {
 
 type Overrides = Record<string, unknown>;
 
-const HEADER = "<@9> (user) triggered honeypot:\n";
+const HEADER = "<@9> (user) triggered honeypot:\nResult: Soft-banned\n";
 const LONG_TEXT = "äö🌞x".repeat(800);
 let errors: string[];
 
@@ -61,6 +61,7 @@ async function trigger(
     channelId = "5",
     failAttachments = false,
     options = {} as HoneypotOptions,
+    member = {} as Overrides,
   } = {},
 ) {
   const actions: string[] = [];
@@ -85,15 +86,22 @@ async function trigger(
     poll: null,
     reference: null,
     guild: {
-      members: { unban: () => Promise.resolve(actions.push("unban")) },
       channels: { fetch: () => Promise.resolve(logChannel) },
     },
-    member: {
-      id: "9",
-      permissions: { has: () => administrator },
-      send: (dm: SentMessage) => Promise.resolve(dms.push(dm)),
-      ban: () => Promise.resolve(actions.push("ban")),
-    },
+    // Not spread, because that would call getters
+    member: Object.defineProperties(
+      {
+        id: "9",
+        permissions: { has: () => administrator },
+        bannable: true,
+        guild: {
+          members: { unban: () => Promise.resolve(actions.push("unban")) },
+        },
+        send: (dm: SentMessage) => Promise.resolve(dms.push(dm)),
+        ban: () => Promise.resolve(actions.push("ban")),
+      },
+      Object.getOwnPropertyDescriptors(member),
+    ),
     ...overrides,
   };
   const triggered = await handleHoneypot(message as unknown as Message, {
@@ -158,15 +166,56 @@ describe("handleHoneypot", () => {
     }
   });
 
-  it("sends a German and English DM unless overridden", async () => {
+  it("sends the DM in the configured languages", async () => {
     const { dms } = await trigger({});
-    assert.match(dms[0].content, /in den honeypot Channel/);
-    assert.match(dms[0].content, /in the honeypot channel/);
-    const { dms: custom } = await trigger(
+    assert.match(dms[0].content, /in den honeypot Channel.*gesoftbanned/);
+    assert.match(dms[0].content, /in the honeypot channel.*soft-banned/);
+    const { dms: english } = await trigger(
       {},
-      { options: { dmMessage: (channelName) => `Bye from ${channelName}` } },
+      { options: { dmLanguages: ["en"] } },
     );
-    assert.deepEqual(custom, [{ content: "Bye from honeypot" }]);
+    assert.match(english[0].content, /^You sent a message.*soft-banned/);
+  });
+
+  it("doesn't announce a ban if the bot can't ban the user", async () => {
+    const { actions, dms, sent, triggered } = await trigger(
+      { content: "scam" },
+      { member: { bannable: false } },
+    );
+    assert.equal(triggered, true);
+    assert.deepEqual(actions, []);
+    assert.match(dms[0].content, /change your passwords/);
+    assert.doesNotMatch(dms[0].content, /banned/);
+    assert.match(sent[0].content, /Result: ⚠️ Not banned: missing permission/);
+    assert.match(sent[0].content, /scam/);
+  });
+
+  it("logs why banning or unbanning failed", async () => {
+    const fail = () => Promise.reject(new Error("x".repeat(3000)));
+    for (
+      const [member, expected, done] of [
+        [{ ban: fail }, "Not banned: xxx", []],
+        [
+          { guild: { members: { unban: fail } } },
+          "Still banned, because unbanning failed: xxx",
+          ["ban"],
+        ],
+      ] as [Overrides, string, string[]][]
+    ) {
+      const { actions, sent } = await trigger({ content: "y" }, { member });
+      assert.deepEqual(actions, done);
+      assert.ok(sent[0].content.includes(`Result: ⚠️ ${expected}`));
+    }
+  });
+
+  it("tries to ban if it is unknown whether the bot can", async () => {
+    const member = {
+      get bannable() {
+        throw new Error("GuildUncachedMe");
+      },
+    };
+    const { actions } = await trigger({}, { member });
+    assert.deepEqual(actions, ["ban", "unban"]);
   });
 
   it("only shortens messages that exceed the limit", async () => {

@@ -1,0 +1,28 @@
+name: Honeypot in Sync
+
+on:
+  push:
+    branches: ["master", "main"]
+  pull_request:
+    branches: ["master", "main"]
+
+permissions: {}
+
+jobs:
+  compare:
+    name: Compare honeypot.ts with VorarlbergBots
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The bots share this file. If it differs, copy the one from
+      # VorarlbergBots, or make the change there first.
+      - name: Compare
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/honeypot.ts" \
+            https://raw.githubusercontent.com/Wissididom/VorarlbergBots/main/src/honeypot.ts
+          diff -u "$RUNNER_TEMP/honeypot.ts" honeypot.ts
