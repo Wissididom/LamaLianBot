@@ -9,7 +9,11 @@ import {
   Partials,
 } from "discord.js";
 
-import { getDatabase, handleApplicationCommands } from "./commands.ts";
+import {
+  getDatabase,
+  getRegisterArray,
+  handleApplicationCommands,
+} from "./commands.ts";
 import { scheduleWorkers } from "./background-worker/background-worker.ts";
 import {
   handleChannelCreate,
@@ -32,6 +36,7 @@ import {
   handleVoiceStateUpdate,
 } from "./logging.ts";
 import { handleLevelling } from "./levelling.ts";
+import { syncCommands } from "./command-sync.ts";
 import { handleHoneypot } from "./honeypot.ts";
 import { rememberRemovedMember } from "./member-history.ts";
 import { forgetStoredMessage, storeMessage } from "./message-store.ts";
@@ -85,13 +90,18 @@ const client = new Client({
   ],
 });
 
-client.on(Events.ClientReady, () => {
+client.on(Events.ClientReady, async (readyClient) => {
   console.log(`Logged in as ${client.user?.tag}`);
   client.user?.setActivity({
     name: "twitch.tv/lamalian",
     type: ActivityType.Watching,
   });
   scheduleWorkers(client, getDatabase());
+  await syncCommands(
+    readyClient.rest,
+    readyClient.application.id,
+    getRegisterArray(),
+  );
   // Load every member once, so leave/kick/ban logs always know a member's
   // roles and join date. discord.js keeps the cache up to date afterwards.
   for (const guild of client.guilds.cache.values()) {

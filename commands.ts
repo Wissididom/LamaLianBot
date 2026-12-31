@@ -96,5 +96,5 @@ export async function handleApplicationCommands(interaction: Interaction) {
 }
 
 export function getRegisterArray() {
-  return commands.map((command) => command.registerObject());
+  return commands.map((command) => command.registerObject().toJSON());
 }
