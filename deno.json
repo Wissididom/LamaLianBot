@@ -5,7 +5,7 @@
     "register": "deno run --env -ERWN setupCommands.ts"
   },
   "imports": {
-    "discord.js": "npm:discord.js@^14.28.1",
+    "discord.js": "npm:discord.js@^14.29.0",
     "luxon": "npm:luxon@^3.7.2",
     "node-cron": "npm:node-cron@^4.6.0"
   },
