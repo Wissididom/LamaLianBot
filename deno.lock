@@ -4,7 +4,7 @@
     "npm:@types/node@*": "24.2.0",
     "npm:discord.js@^14.29.0": "14.29.0",
     "npm:luxon@^3.7.2": "3.7.2",
-    "npm:node-cron@^4.6.0": "4.6.0"
+    "npm:node-cron@^4.6.2": "4.7.0"
   },
   "npm": {
     "@discordjs/builders@1.16.0": {
@@ -129,8 +129,8 @@
     "magic-bytes.js@1.14.5": {
       "integrity": "sha512-Ugf/ijFcPoG8aEjTfDL39mVZXDPz9OSf0YbIxO1F+BfKPme7W8I08RU3FdFpVJxV5m4RQPaQ0Q86mJv70/WtZA=="
     },
-    "node-cron@4.6.0": {
-      "integrity": "sha512-Si/bzYiKRHOB8/a99T2+SDGN582ONDMSTlJr5oCkT6GtnqPjZ2s10eoQRYkW9ZHwjVxONL+W8Fb+qR0AHMQsdg=="
+    "node-cron@4.7.0": {
+      "integrity": "sha512-5VidKgKMA0+88wqrMgR+wKddlLdiv8KyCyJf4oRjPpFvrPtXmqGHgRsKdE33FFyLpbB1U8Vl2kbii4I2aJs4Ew=="
     },
     "ts-mixer@6.0.4": {
       "integrity": "sha512-ufKpbmrugz5Aou4wcr5Wc1UUFWOLhq+Fm6qa6P0w0K5Qw2yhaUoiWszhCVuNQyNwrlGiscHOmqYoAox1PtvgjA=="
@@ -152,7 +152,7 @@
     "dependencies": [
       "npm:discord.js@^14.29.0",
       "npm:luxon@^3.7.2",
-      "npm:node-cron@^4.6.0"
+      "npm:node-cron@^4.6.2"
     ]
   }
 }
